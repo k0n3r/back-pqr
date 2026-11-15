@@ -16,10 +16,12 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
+use App\Security\Attribute\LegacyPublicEndpoint;
 
 #[Route('/components', name: 'components_')]
 class ComponentsController extends AbstractController
 {
+    #[LegacyPublicEndpoint]
     #[Route('/autocomplete/list', name: 'getListDataForAutocomplete', methods: ['GET'])]
     public function getListDataForAutocomplete(
         Request $request,
@@ -124,6 +126,7 @@ class ComponentsController extends AbstractController
         return $qb->executeQuery()->fetchAllAssociative();
     }
 
+    #[LegacyPublicEndpoint]
     #[Route('/autocomplete/find', name: 'findDataForAutocomplete', methods: ['GET'])]
     public function findDataForAutocomplete(
         Request $request,

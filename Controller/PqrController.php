@@ -22,9 +22,11 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
+use App\Security\Attribute\LegacyPublicEndpoint;
 
 class PqrController extends AbstractController
 {
+    #[LegacyPublicEndpoint]
     #[Route('/searchByNumber', name: 'search', methods: ['GET'])]
     public function search(
         Request $request,
@@ -59,6 +61,7 @@ class PqrController extends AbstractController
         }
     }
 
+    #[LegacyPublicEndpoint]
     #[Route('/historyForTimeline', name: 'getHistoryForTimeline', methods: ['GET'])]
     public function getHistoryForTimeline(
         Request $request,
