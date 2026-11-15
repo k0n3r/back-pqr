@@ -1,5 +1,15 @@
 # Changelog
 
+### 2026-11 - Seguridad
+
+| Fecha | Cambio | Detalles |
+|-------|--------|----------|
+| 2026-11-15 | Acciones públicas del bundle marcadas con `#[LegacyPublicEndpoint]` (contención del token de `generateWsToken`) | El núcleo limita desde hoy el token que las páginas públicas piden a `/api/public/generateWsToken` (JWT de `radicador_web`, ahora con alcance `public_legacy` y vida de 1 h) a las acciones que llevan el atributo temporal `App\Security\Attribute\LegacyPublicEndpoint`; fuera de ellas `LegacyPublicTokenSubscriber` registra el uso (modo `log`, por defecto) o responde 403 (`APP_PUBLIC_LEGACY_TOKEN_MODE=enforce`). Ver `docs/changelog.md` del núcleo 2026-11-15 y `docs/funcionalidades/zona-publica-api-ws.md`. Se marcaron las que consumen las páginas públicas de PQR (formulario `/ws/pqr/` y seguimiento `infoQR.html`): `WebserviceController` y `CaptchaController` completos (`POST /api/pqr/webservice/saveDocument`, `POST /api/pqr/captcha/saveDocument`), `PqrController::search` (`GET /api/pqr/searchByNumber`) y `getHistoryForTimeline` (`GET /api/pqr/historyForTimeline`), `ComponentsController::getListDataForAutocomplete` y `findDataForAutocomplete` (`GET /api/pqr/components/autocomplete/list` y `/find`). Sin cambio de comportamiento para usuarios autenticados. El atributo se quita cuando el flujo PQR pase a la zona `/api/ws` (piloto F2 de `docs/planes/acceso-publico-api.md` del núcleo). |
+
+**Impacto:** ninguno al desplegar (el núcleo queda en modo `log`). Una página pública de PQR abierta más de 1 h sin recargar recibe 401 y debe recargarse. Antes de pasar un cliente a `enforce`, revisar en su log si alguna otra acción del bundle aparece usada con el token público (procedimiento en `docs/despliegue/actualizacion_clientes.md` del núcleo, 2026-11-15).
+
+---
+
 ### 2026-11 - Correcciones
 
 | Fecha | Cambio | Detalles |
