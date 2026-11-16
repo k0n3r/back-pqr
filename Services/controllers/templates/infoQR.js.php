@@ -20,10 +20,10 @@ $(function () {
             source: function () {
                 let data = [];
                 $.ajax({
-                    url: `/api/pqr/historyForTimeline`,
+                    url: `/api/ws/pqr/timeline`,
                     async: false,
                     data: {
-                        infoCryp: d
+                        data: d
                     },
                 }).done((response) => {                       
                     data = response.data;

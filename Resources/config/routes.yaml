@@ -4,6 +4,13 @@ app_attributes:
   name_prefix: "pqr_"
   type: attribute
 
+# Zona pública /api/ws (firewall public_ws del núcleo, sin token de funcionario).
+app_ws_attributes:
+  resource: "../../WsController/"
+  prefix: /api/ws/pqr
+  name_prefix: "pqr_ws_"
+  type: attribute
+
 app_ia_attributes:
   resource: "./ia_routes.php"
   type: php

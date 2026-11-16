@@ -4,17 +4,13 @@ declare(strict_types=1);
 
 namespace App\Bundles\pqr\Controller;
 
-use App\Bundles\pqr\formatos\pqr\FtPqr;
-use App\Bundles\pqr\helpers\UtilitiesPqr;
 use App\Bundles\pqr\Entity\PqrFormField;
 use App\Bundles\pqr\Repository\PqrFormFieldRepository;
-use App\Bundles\pqr\Repository\PqrLookupRepository;
+use App\Bundles\pqr\Service\PqrPublicLookupService;
 use Saia\models\formatos\CamposFormato;
 use App\Exception\MissingParameterException;
-use App\Exception\ValidationFailedException;
 use App\Service\JsonResponseService;
 use Saia\controllers\CryptController;
-use Saia\controllers\DateController;
 use Saia\models\Dependencia;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,31 +27,18 @@ class PqrController extends AbstractController
     public function search(
         Request $request,
         jsonResponseService $json,
-        PqrLookupRepository $pqrLookupRepository,
+        PqrPublicLookupService $lookupService,
         TranslatorInterface $translator,
     ): Response {
         try {
             if (empty($request->query->get('numero'))) {
                 throw new MissingParameterException($translator->trans('se_debe_indicar_numero_radicado'));
             }
-            $email = trim($request->query->get('sys_email'));
 
-            $Qb = $pqrLookupRepository->buildSearchByNumberQuery((string)$request->query->get('numero'));
-
-            $records = FtPqr::findByQueryBuilder($Qb);
-
-            $data = [];
-            foreach ($records as $FtPqr) {
-                if (mb_strtolower(trim($FtPqr->sys_email)) == mb_strtolower(trim($email))) {
-                    $data[] = [
-                        'fecha'       => DateController::convertDate($FtPqr->getDocument()->fecha),
-                        'descripcion' => array_filter(explode("<br>", $FtPqr->getDocument()->getDescription())),
-                        'url'         => $FtPqr->getService()->getUrlQR(),
-                    ];
-                }
-            }
-
-            return $json->success($data);
+            return $json->success($lookupService->searchByNumber(
+                (string) $request->query->get('numero'),
+                (string) $request->query->get('sys_email'),
+            ));
         } catch (Throwable $th) {
             return $json->exception($th);
         }
@@ -66,19 +49,10 @@ class PqrController extends AbstractController
     public function getHistoryForTimeline(
         Request $request,
         jsonResponseService $json,
-        TranslatorInterface $translator,
+        PqrPublicLookupService $lookupService,
     ): Response {
         try {
-            $data  = json_decode(CryptController::decrypt($request->query->get('infoCryp')));
-            $FtPqr = UtilitiesPqr::getInstanceForDocumentId($data->documentId);
-
-            if ($FtPqr->getPK() != $data->id) {
-                throw new ValidationFailedException($translator->trans('url_ingresada_no_existe_o_eliminada'));
-            }
-
-            $data = $FtPqr->getService()->getHistoryForTimeline();
-
-            return $json->success($data);
+            return $json->success($lookupService->timeline((string) $request->query->get('infoCryp')));
         } catch (Throwable $th) {
             return $json->exception($th);
         }

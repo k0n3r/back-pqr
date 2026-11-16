@@ -12,15 +12,10 @@ class Dependencia extends Autocomplete
               multiple: false,
               ajax: {
                 delay: 400,
-                url: `/api/pqr/components/autocomplete/list`,
+                url: `/api/ws/pqr/fields/{$this->CamposFormato->nombre}/options`,
                 dataType: "json",
                 data: function(p) {
-                  return {
-                    name: '{$this->CamposFormato->nombre}',
-                    data: {
-                      term: p.term
-                    }
-                  };
+                  return { term: p.term };
                 }
               }
             };

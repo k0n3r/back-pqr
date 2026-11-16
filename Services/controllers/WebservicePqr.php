@@ -26,6 +26,9 @@ class WebservicePqr extends WsFt
         $this->PqrForm    = $em->getRepository(PqrFormEntity::class)->findActiveOrFail();
         $this->fieldRepo  = $em->getRepository(PqrFormFieldEntity::class);
         parent::__construct($Formato);
+
+        // Sin token de funcionario: el formulario usa la zona pública /api/ws/pqr.
+        $this->defineTemplateUrl = 'src/Bundles/pqr/Services/controllers/templates/define.js.php';
     }
 
     public function getOtherValuesFromForm(): array
@@ -43,7 +46,7 @@ class WebservicePqr extends WsFt
         return [
             'fieldsWithoutAnonymous' => json_encode($this->getFieldsWithoutAnonymous()),
             'fieldsWithAnonymous'    => json_encode($this->getFieldsWithAnonymous()),
-            'urlSaveFt'              => LegacyServiceLocator::getInstance()->parameterBag->get('app_recaptcha_public_key') ? '/api/pqr/captcha/saveDocument' : '/api/pqr/webservice/saveDocument',
+            'urlSaveFt'              => '/api/ws/pqr/documents',
         ];
     }
 
@@ -142,7 +145,11 @@ class WebservicePqr extends WsFt
             }
 
             $htmlType = $field->getHtmlField()->getType();
-            if (in_array($htmlType, $specialFields)) {
+            if ($field->getHtmlField()->getTypeSaia() === 'Attached') {
+                // Anexos por la zona pública (referencias opacas, no rutas del servidor).
+                $this->fields[] = new customFields\PublicAttached($field);
+                $this->setFieldsAnonymous($field);
+            } elseif (in_array($htmlType, $specialFields)) {
                 if ($class = $this->resolveCustomClass(ucfirst($htmlType))) {
                     $this->fields[] = new $class($field);
                     $this->setFieldsAnonymous($field);

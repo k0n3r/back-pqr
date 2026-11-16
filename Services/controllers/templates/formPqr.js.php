@@ -4,9 +4,7 @@ $comment = $recaptchaPublicKey ? '' : '//';
 
 $code = <<<JAVASCRIPT
     $(function () {
-        const key = window.credential.key; //Componente dropzone   
-        const token = window.credential.token; //Componente dropzone   
-        const isRequiredGeolocation=$isRequiredGeolocation; 
+        const isRequiredGeolocation=$isRequiredGeolocation;
         const fieldsWithAnonymous = $fieldsWithAnonymous;
         const fieldsWithoutAnonymous = $fieldsWithoutAnonymous;
     
@@ -166,12 +164,10 @@ $code = <<<JAVASCRIPT
     $comment    grecaptcha.ready(function () {
     $comment       grecaptcha.execute('$recaptchaPublicKey', { action: 'submit' }).then(function (tokenRecaptcha) {
     
+                        // Formato, rol de radicación y canal los decide el servidor (/api/ws/pqr).
                         let dataForm = window.getFormObject($('#formulario').serializeArray());
                         let data = Object.assign(dataForm, {
     $comment                tokenRecaptcha,
-                            formatId: $formatId,
-                            webservice : 1,
-                            dependencia: window.credential.WsRol
                         });
     
                             loadGeolocation().then(() => {
@@ -238,7 +234,7 @@ $code = <<<JAVASCRIPT
                 let data = window.getFormObject($('#formSearch').serializeArray());
     
                 $.ajax({
-                    url: `/api/pqr/searchByNumber`,
+                    url: `/api/ws/pqr/status`,
                     data
                 }).done((response) => {
                     $("#result").removeClass('d-none');
