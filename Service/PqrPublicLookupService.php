@@ -63,7 +63,7 @@ final readonly class PqrPublicLookupService
     public function timeline(string $encryptedReference): array
     {
         // v2| = libsodium (base64); v1|/sin prefijo = Blowfish heredado (hex), aceptado por QR antiguos.
-        if (!preg_match('~^(v2\|[A-Za-z0-9+/=]+|(v1\|)?[A-Fa-f0-9]+)$~', $encryptedReference)) {
+        if (!preg_match('~^(v2\|[A-Za-z0-9+/=]+|(v1\|)?(?:[A-Fa-f0-9]{2})+)$~', $encryptedReference)) {
             throw new ValidationFailedException('The tracking link is invalid');
         }
 
