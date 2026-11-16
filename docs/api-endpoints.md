@@ -1,6 +1,7 @@
 # Endpoints REST
 
-Prefijo base: `/api/pqr`. Requieren autenticación SAIA (firewall `main`), excepto el webservice público.
+Prefijo base: `/api/pqr`. Requieren autenticación SAIA (firewall `main`), excepto el webservice público
+(prefijo `/api/ws/pqr` desde 2026-11-15).
 
 ## Formato PQR
 
@@ -76,7 +77,25 @@ Prefijo base: `/api/pqr`. Requieren autenticación SAIA (firewall `main`), excep
 | `GET`  | `/api/pqr/components/autocomplete/find` | Búsqueda autocomplete              |
 | `GET`  | `/api/pqr/structure/dataViewIndex`      | Estructura y tipos de PQR          |
 
-## Webservice público (sin autenticación)
+## Webservice público — zona `/api/ws/pqr` (sin autenticación, desde 2026-11-15)
+
+Controlador `WsController/PqrPublicController.php`, firewall `public_ws` del núcleo. Parámetros, respuestas y
+reglas: [`02-webservice-publico.md`](02-webservice-publico.md).
+
+| Método   | Ruta                                | Descripción                                                  |
+|----------|-------------------------------------|--------------------------------------------------------------|
+| `POST`   | `/api/ws/pqr/files`                 | Sube un anexo; devuelve una referencia opaca                 |
+| `DELETE` | `/api/ws/pqr/files/{ref}`           | Descarta un anexo subido                                     |
+| `POST`   | `/api/ws/pqr/documents`             | Radica la PQR (lista blanca de campos, captcha si hay clave) |
+| `GET`    | `/api/ws/pqr/status`                | Consulta por número de radicado y correo                     |
+| `GET`    | `/api/ws/pqr/timeline`              | Línea de tiempo del enlace de seguimiento (`data` del QR)    |
+| `GET`    | `/api/ws/pqr/fields/{name}/options` | Opciones de los campos Dependencia/Localidad                 |
+
+## Webservice público — endpoints antiguos (sin autenticación)
+
+Solo para formularios generados antes de 2026-11-15 (hasta correr `app:format:refresh pqr`).
+`/api/pqr/searchByNumber`, `/historyForTimeline` y `/components/autocomplete/list` (en Utilidades) son los
+equivalentes antiguos de `status`, `timeline` y `fields/{name}/options`, y delegan en los mismos servicios.
 
 | Método | Ruta                               | Descripción                            |
 |--------|------------------------------------|----------------------------------------|

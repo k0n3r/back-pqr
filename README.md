@@ -9,7 +9,7 @@ Gestión integral de Peticiones, Quejas y Reclamos (PQR) en SAIA. Permite config
 | Archivo | Contenido |
 |---------|-----------|
 | [docs/01-ia-integration.md](docs/01-ia-integration.md) | Agente `ia_pqr`, tools, MCP, consulta WSO, `PqrMcpFormatProvider` |
-| [docs/02-webservice-publico.md](docs/02-webservice-publico.md) | URLs públicas, flujo de radicación, tipos de campo, infoQR |
+| [docs/02-webservice-publico.md](docs/02-webservice-publico.md) | URLs públicas, flujo de radicación, endpoints `/api/ws/pqr`, anexos públicos, tipos de campo, infoQR |
 | [docs/03-ciclo-de-vida.md](docs/03-ciclo-de-vida.md) | Estados, oportunidad, notificaciones, balanceador |
 
 ---
@@ -117,7 +117,10 @@ src/Bundles/pqr/
 │   ├── PqrNotificationController.php       # Gestión de notificaciones por email
 │   ├── PqrResponseTimeController.php       # Tiempos de respuesta por tipo
 │   ├── StructureController.php             # Tipos y estructura de PQR
-│   └── WebserviceController.php            # Webservice público de radicación
+│   └── WebserviceController.php            # Webservice público de radicación (antiguo)
+│
+├── WsController/
+│   └── PqrPublicController.php             # Zona pública /api/ws/pqr (formulario sin token)
 │
 ├── Event/
 │   ├── PqrFormFieldCreatedEvent.php
@@ -302,9 +305,12 @@ resuelto y `format:refresh` falla con `Debe definir la funcion en el campo pqr` 
 2. Completa el formulario con los campos configurados por el administrador.
 3. Si el formulario lo permite, puede marcar **Anónimo**: los campos de identificación se ocultan o se vuelven
    opcionales según la configuración de cada campo.
-4. Adjunta archivos si aplica.
+4. Adjunta archivos si aplica (cada uno se sube a `POST /api/ws/pqr/files` y el formulario guarda solo su
+   referencia).
 5. Resuelve el CAPTCHA (si está habilitado).
-6. Envía el formulario (`POST /api/pqr/captcha/saveDocument` o `POST /api/pqr/webservice/saveDocument`).
+6. Envía el formulario (`POST /api/ws/pqr/documents`, sin token de funcionario; los formularios generados antes
+   de 2026-11-15 usan aún `POST /api/pqr/captcha/saveDocument` o `/webservice/saveDocument` — ver
+   [docs/02-webservice-publico.md](docs/02-webservice-publico.md)).
 7. El sistema retorna el **número de radicado**. Con ese número, el ciudadano puede consultar el estado en
    `https://DOMINIO/ws/pqr/consulta`.
 
@@ -349,9 +355,10 @@ resuelto y `format:refresh` falla con `Debe definir la funcion en el campo pqr` 
 ### 8.5 Flujo técnico resumido (radicación)
 
 ```
-Ciudadano  →  POST /api/pqr/captcha/saveDocument
-                └─ CaptchaController valida CAPTCHA
-                └─ SaveDocument (core SAIA) crea ft_pqr
+Ciudadano  →  POST /api/ws/pqr/documents
+                └─ PqrPublicController valida CAPTCHA (si hay clave secreta)
+                └─ PqrPublicSubmissionService: lista blanca de campos + anexos por referencia
+                └─ PublicIntakeRunner (como radicador_web) → SaveDocument (core SAIA) crea ft_pqr
                     └─ FtPqr::afterRad()
                         ├─ createTaskFromDataTemp()   → genera tarea si aplica
                         ├─ postDocumentRad()          → post-radicación

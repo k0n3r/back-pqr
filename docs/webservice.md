@@ -18,10 +18,14 @@ Endpoints de radicación:
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| `POST` | `/api/pqr/webservice/saveDocument` | Radica PQR desde el formulario público |
-| `POST` | `/api/pqr/captcha/saveDocument` | Radica PQR con validación CAPTCHA |
+| `POST` | `/api/ws/pqr/documents` | Radica PQR desde el formulario público (desde 2026-11-15, sin token de funcionario; captcha si hay clave secreta). Anexos previos con `POST /api/ws/pqr/files` |
+| `POST` | `/api/pqr/webservice/saveDocument` | Antiguo: solo formularios generados antes de 2026-11-15 |
+| `POST` | `/api/pqr/captcha/saveDocument` | Antiguo, con validación CAPTCHA: solo formularios generados antes de 2026-11-15 |
 
-La respuesta contiene el número de radicado: `{"number": "PQR-2026-0001234"}`.
+La respuesta contiene el número de radicado: `{"message": "OK", "data": {"number": "PQR-2026-0001234", "messageBody": "..."}}`.
+
+Detalle de todos los endpoints de `/api/ws/pqr` (anexos, consulta, seguimiento, autocompletado) y del paso de
+regeneración por cliente: [`02-webservice-publico.md`](02-webservice-publico.md).
 
 ## Generación de archivos
 
