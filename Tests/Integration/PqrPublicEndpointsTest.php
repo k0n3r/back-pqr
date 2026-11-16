@@ -26,6 +26,7 @@ final class PqrPublicEndpointsTest extends KernelTestCase
     private KernelInterface $httpKernel;
     private Connection $connection;
     private string $tmpDir;
+    private string $clientIp;
 
     protected function setUp(): void
     {
@@ -34,6 +35,9 @@ final class PqrPublicEndpointsTest extends KernelTestCase
         $this->connection = self::getContainer()->get(Connection::class);
         $this->tmpDir     = sys_get_temp_dir().'/pqr-public-test-'.bin2hex(random_bytes(4));
         mkdir($this->tmpDir);
+
+        // Los límites por IP guardan su estado en cache.app, que sobrevive entre ejecuciones.
+        $this->clientIp = sprintf('10.%d.%d.%d', random_int(0, 255), random_int(0, 255), random_int(1, 254));
     }
 
     protected function tearDown(): void
@@ -162,7 +166,7 @@ final class PqrPublicEndpointsTest extends KernelTestCase
         $path = $this->tmpDir.'/'.bin2hex(random_bytes(4));
         file_put_contents($path, $content);
 
-        $request = Request::create('/api/ws/pqr/files', 'POST', ['field' => $field]);
+        $request = Request::create('/api/ws/pqr/files', 'POST', ['field' => $field], [], [], ['REMOTE_ADDR' => $this->clientIp]);
         $request->files->set('file', new UploadedFile($path, $name, null, null, true));
 
         return $this->httpKernel->handle($request);
@@ -171,7 +175,7 @@ final class PqrPublicEndpointsTest extends KernelTestCase
     /** @param array<string, mixed> $parameters */
     private function request(string $method, string $uri, array $parameters = []): Response
     {
-        return $this->httpKernel->handle(Request::create($uri, $method, $parameters));
+        return $this->httpKernel->handle(Request::create($uri, $method, $parameters, [], [], ['REMOTE_ADDR' => $this->clientIp]));
     }
 
     private function countDocuments(): int
