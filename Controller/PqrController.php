@@ -107,9 +107,9 @@ class PqrController extends AbstractController
                 ENT_QUOTES,
                 'UTF-8',
             );
-            $label = htmlspecialchars((string)$pqrFormField->getLabel(), ENT_QUOTES, 'UTF-8');
-            $i18n  = "data-i18n='$keyTranslator'";
-            $html  = <<<HTML
+            $label         = htmlspecialchars((string)$pqrFormField->getLabel(), ENT_QUOTES, 'UTF-8');
+            $i18n          = "data-i18n='$keyTranslator'";
+            $html          = <<<HTML
                 <div class='form-group form-group-default form-group-default-select2'>
                     <label $i18n>$label</label>
                     <div class='form-group'>
