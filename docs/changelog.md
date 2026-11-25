@@ -1,5 +1,15 @@
 # Changelog
 
+### 2026-11 - Seguridad (captcha v3 completo y ruta heredada sin captcha)
+
+| Fecha | Cambio | Detalles |
+|-------|--------|----------|
+| 2026-11-25 | El formulario público de PQR usa su propia acción de reCAPTCHA y la ruta heredada sin captcha deja de servir de atajo (punto A15 de la auditoría del núcleo) | Origen: radicación masiva automatizada en un formulario público de PQR (mismo correo, más de 100 PQR en menos de 5 minutos) pese a tener captcha. `POST /api/pqr/webservice/saveDocument` existe para instalaciones sin captcha, pero aceptaba siempre el token anónimo de `generateWsToken`: un script la llamaba directo y se saltaba el captcha. Cambios en el bundle: `Services/controllers/templates/formPqr.js.php` llama a `grecaptcha.execute()` con la acción `pqr_submit` (antes `submit`, la misma de todas las páginas, incluida la consulta); `WsController/PqrPublicController.php` (`POST /api/ws/pqr/documents`) la exige con `RecaptchaVerifier::verify($token, RecaptchaVerifier::ACTION_PQR_SUBMIT)`; `Controller/WebserviceController.php::saveDocument()` lleva `#[RequiresCaptchaForPublicToken]` (núcleo): con el token `public_legacy` y captcha configurado, `PublicTokenCaptchaGuard` lo registra en `core_logger` (modo `log` de `APP_PUBLIC_LEGACY_TOKEN_MODE`) o exige captcha (`enforce`). `CaptchaController` (`/api/pqr/captcha/saveDocument`, `IHasCaptcha`) espera la acción heredada `submit` de los formularios sin regenerar. El núcleo, además, comprueba ahora `score`, `action` y `hostname` de la respuesta de Google (`APP_RECAPTCHA_MIN_SCORE`, `APP_RECAPTCHA_MODE`). El límite por IP (`pqr_webservice_by_ip`, 30/h) no cambia. Tests en el núcleo (`RecaptchaVerifierTest`, `PublicTokenCaptchaGuardTest`, `LegacyNoCaptchaRouteTest`, este último recorre también la ruta del bundle). Detalle en `docs/funcionalidades/anti-automatizacion-ws.md` del núcleo. |
+
+**Impacto:** núcleo y bundle van en el mismo despliegue: si se mezclan versiones, radicar una PQR por `/api/ws/pqr/documents` con captcha configurado falla (este bundle usa `RecaptchaVerifier::ACTION_PQR_SUBMIT`, que el núcleo anterior no tiene; el bundle anterior llama a `verify()` sin la acción que el núcleo nuevo exige). Tras desplegar, `bin/console app:format:refresh pqr` (o **Publicar** el formulario) para que la página envíe `pqr_submit`; un formulario regenerado con la plantilla anterior envía `submit` y queda registrado como `action_mismatch` (en modo `enforce` se rechazaría). Al actualizar nada se rechaza que antes pasara: los controles nuevos arrancan en modo registro y se pasan a bloqueo por cliente tras revisar `core_logger` (procedimiento en `docs/despliegue/actualizacion_clientes.md` del núcleo, 2026-11-25).
+
+---
+
 ### 2026-11 - Seguridad (formulario público en la zona `/api/ws`)
 
 | Fecha | Cambio | Detalles |

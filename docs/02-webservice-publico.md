@@ -102,8 +102,15 @@ Respuesta estándar `{"message": "OK", "data": ...}` (`JsonResponseService`); 42
   `PublicIntakeRunner::run()` en una transacción.
 - Rechaza si el formato no tiene el webservice habilitado (`The PQR form is not available`) o si el formato
   exige geolocalización y no llega (`Geolocation is required`).
-- **Captcha:** solo si `APP_RECAPTCHA_SECRET_KEY` tiene valor (`RecaptchaVerifier::isEnabled()` del núcleo);
-  el formulario pinta el captcha si `APP_RECAPTCHA_PUBLIC_KEY` tenía valor al generar. Deben ir juntas.
+- **Captcha:** solo si `APP_RECAPTCHA_SECRET_KEY` y `APP_RECAPTCHA_PUBLIC_KEY` tienen valor
+  (`RecaptchaVerifier::isEnabled()` del núcleo); el formulario pinta el captcha si
+  `APP_RECAPTCHA_PUBLIC_KEY` tenía valor al generar. Deben ir juntas. Desde 2026-11-25 el formulario
+  envía la acción `pqr_submit` (`RecaptchaVerifier::ACTION_PQR_SUBMIT`) y el núcleo comprueba además
+  puntaje (`APP_RECAPTCHA_MIN_SCORE`), acción y dominio de la respuesta de reCAPTCHA v3; según
+  `APP_RECAPTCHA_MODE`, en `log` solo lo registra en `core_logger` (*"Captcha check failed"*) y en
+  `enforce` lo rechaza (`Invalid Captcha`). Un formulario generado antes envía `submit` y queda
+  registrado como `action_mismatch`: regenerar. Detalle en
+  `docs/funcionalidades/anti-automatizacion-ws.md` del núcleo.
 
 ### Anexos (`POST /files`, `DELETE /files/{ref}`)
 
@@ -126,8 +133,8 @@ ver `docs/changelog.md` 2026-11-15). Se retiran cuando todos los clientes tengan
 
 | Método | Ruta | Estado |
 |---|---|---|
-| `POST` | `/api/pqr/webservice/saveDocument` | Sin cambios (sin captcha; acepta `formatId`, `dependencia` y rutas del cuerpo) |
-| `POST` | `/api/pqr/captcha/saveDocument` | Sin cambios (captcha vía `IHasCaptcha`) |
+| `POST` | `/api/pqr/webservice/saveDocument` | Sin captcha; acepta `formatId`, `dependencia` y rutas del cuerpo. Es la ruta de los formularios generados sin `APP_RECAPTCHA_PUBLIC_KEY`. Desde 2026-11-25 lleva `#[RequiresCaptchaForPublicToken]` (núcleo): con el token heredado y el captcha configurado, en modo `log` de `APP_PUBLIC_LEGACY_TOKEN_MODE` registra en `core_logger` *"Public legacy token used a no-captcha route while captcha is enabled"*; en `enforce` exige captcha válido (antes un script la usaba para saltarse el captcha) |
+| `POST` | `/api/pqr/captcha/saveDocument` | Sin cambios (captcha vía `IHasCaptcha`; acción esperada `submit`, la de los formularios sin regenerar) |
 | `GET` | `/api/pqr/searchByNumber` | Delega en `PqrPublicLookupService::searchByNumber()` |
 | `GET` | `/api/pqr/historyForTimeline` | Delega en `PqrPublicLookupService::timeline()` (parámetro `infoCryp`) |
 | `GET` | `/api/pqr/components/autocomplete/list` | Delega en `PqrPublicLookupService::autocomplete()` (`name`, `data[term]`, `data[id]`); devuelve `[]` para campos inactivos o inexistentes |
@@ -160,6 +167,7 @@ Esta misma URL se expone en el flujo de consulta por WhatsApp (WSO) como botón 
 |---|---|---|
 | La radicación responde *"Contacte al administrador, Se debe definir la configuración de la respuesta"* | El formulario PQR no tiene `response_configuration.tercero` (`FtPqrService::createTercero()`) | Configurar la respuesta del formulario. Pasaba igual con el endpoint antiguo |
 | Toda radicación responde `Invalid Captcha` | Las dos claves configuradas, pero el formulario se generó cuando `APP_RECAPTCHA_PUBLIC_KEY` estaba vacía (no envía el token) | Regenerar el formulario (`bin/console app:format:refresh pqr`) |
+| Cada radicación queda en `core_logger` como `Captcha check failed` con `action_mismatch` (y con `APP_RECAPTCHA_MODE=enforce` se rechaza) | Formulario generado antes del 2026-11-25: envía la acción `submit` en vez de `pqr_submit` | Regenerar el formulario (`bin/console app:format:refresh pqr`) |
 | Captcha responde `Error al consultar la API - captcha` | El servidor no valida el certificado TLS de Google (almacén de CA viejo, proxy que intercepta TLS) | Actualizar el almacén de CA; ver `docs/despliegue/actualizacion_clientes.md` del núcleo, 2026-11-15 |
 | Anexos abandonados se acumulan | Ciudadano sube archivos y no radica | Sin purga automática todavía (pendiente en el plan del núcleo) |
 | `TimeLine.js` pinta con `innerHTML` sin escapar | Página de seguimiento | Pendiente (punto E de la auditoría del núcleo) |
