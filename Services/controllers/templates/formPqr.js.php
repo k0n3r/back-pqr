@@ -162,7 +162,7 @@ $code = <<<JAVASCRIPT
             },
             submitHandler: function (form) {
     $comment    grecaptcha.ready(function () {
-    $comment       grecaptcha.execute('$recaptchaPublicKey', { action: 'submit' }).then(function (tokenRecaptcha) {
+    $comment       grecaptcha.execute('$recaptchaPublicKey', { action: 'pqr_submit' }).then(function (tokenRecaptcha) {
     
                         // Formato, rol de radicación y canal los decide el servidor (/api/ws/pqr).
                         let dataForm = window.getFormObject($('#formulario').serializeArray());

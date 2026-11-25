@@ -63,7 +63,10 @@ final class PqrPublicController extends AbstractController
     {
         try {
             if ($recaptchaVerifier->isEnabled()) {
-                $recaptchaVerifier->verify((string) $request->request->get('tokenRecaptcha'));
+                $recaptchaVerifier->verify(
+                    (string) $request->request->get('tokenRecaptcha'),
+                    RecaptchaVerifier::ACTION_PQR_SUBMIT,
+                );
             }
 
             return $this->json->success($this->submissionService->submit($request->request->all()));

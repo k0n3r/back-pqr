@@ -6,6 +6,7 @@ namespace App\Bundles\pqr\Controller;
 
 use App\Bundles\pqr\Repository\PqrNotyMessageRepository;
 use App\EventSubscriber\middlewares\RateLimited;
+use App\EventSubscriber\middlewares\RequiresCaptchaForPublicToken;
 use App\Service\JsonResponseService;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -19,8 +20,13 @@ use App\Security\Attribute\LegacyPublicEndpoint;
 #[Route('/webservice', name: 'webservice_')]
 class WebserviceController extends AbstractController
 {
+    /**
+     * Ruta heredada sin captcha: con el token anónimo de generateWsToken y captcha configurado,
+     * PublicTokenCaptchaGuard (núcleo) lo registra en modo `log` o lo exige en modo `enforce`.
+     */
     #[Route('/saveDocument', name: 'register', methods: ['POST'])]
     #[RateLimited('pqr_webservice_by_ip')]
+    #[RequiresCaptchaForPublicToken]
     public function saveDocument(
         Request $Request,
         jsonResponseService $json,
