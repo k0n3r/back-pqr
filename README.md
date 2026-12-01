@@ -266,6 +266,7 @@ resuelto y `format:refresh` falla con `Debe definir la funcion en el campo pqr` 
 | Arquitectura general | [docs/architecture.md](docs/architecture.md) |
 | Estructura de directorios | [docs/directory-structure.md](docs/directory-structure.md) |
 | Instalación | [docs/installation.md](docs/installation.md) |
+| Pasos post-despliegue al actualizar un cliente | [docs/configuracion.md](docs/configuracion.md) |
 | Base de datos | [docs/database.md](docs/database.md) |
 | Endpoints REST | [docs/api-endpoints.md](docs/api-endpoints.md) |
 | Comandos de consola | [docs/commands.md](docs/commands.md) |

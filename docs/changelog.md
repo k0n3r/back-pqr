@@ -1,5 +1,13 @@
 # Changelog
 
+### 2026-12 - Correcciones
+
+| Fecha | Cambio | Detalles |
+|-------|--------|----------|
+| 2026-12-01 | La copia interna de la respuesta PQR guardaba el `idfuncionario` como origen de la transferencia | Al radicar una respuesta (`formatos/pqr_respuesta/FtPqrRespuesta.php::afterRad()`) con el campo `copia_interna` diligenciado, `Services/FtPqrRespuestaService.php::transferCopiaInterna()` crea una transferencia `COPIA` con `Saia\controllers\documento\Transfer`, que espera como origen el `funcionario_codigo` y lo guarda en `buzon_salida.origen`. Desde el commit `d1b5383` (2026-06-04, ya en `main_php8`) se le pasaba `getSecurity()->getUser()->getId()`, que en `App\Entity\Funcionario` devuelve el `idfuncionario`, en lugar de `getCode()` (`funcionario_codigo`). Los buzones que resuelven el origen por `funcionario_codigo` dejaban de cargar esas filas. Ahora se pasa `getUser()->getCode()`. El destino nunca estuvo mal: `copia_interna` guarda `iddependencia_cargo` y `Transfer` lo convierte a `funcionario_codigo` con `DESTINATION_TYPE_ROLE`. Los demás reemplazos de ese commit (`getFuncionario()->getPK()` → `getUser()->getId()` para `pqr_history.fk_funcionario` y para `TareaService::setState()`) son correctos, porque ahí ya se pasaba el `idfuncionario`. **Datos ya guardados:** toda instalación que actualizó PQR desde el 2026-06-04 puede tener filas `COPIA` con el origen errado; se corrigen con el SQL de [configuracion.md § Pasos post-despliegue](configuracion.md#pasos-post-despliegue). |
+
+---
+
 ### 2026-11 - Correcciones
 
 | Fecha | Cambio | Detalles |
