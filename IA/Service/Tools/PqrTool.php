@@ -32,10 +32,10 @@ use Throwable;
         - `Documento ID` (`_documentId`): ID del documento que generó ese chunk. Puede ser la PQR original, una respuesta o un anexo.
         - `Documento Raíz ID` (`_rootDocumentId`): ID de la PQR original. Todas las respuestas y anexos asociados comparten este mismo valor.
 
-        **Regla clave**: el `documentId` que debes pasar a `create_response_pqr` es siempre el `Documento Raíz ID` (`_rootDocumentId`). Nunca uses el `Documento ID` de una respuesta o anexo.
+        **Regla clave**: el `documentId` que debes pasar a `create_response_pqr` es siempre el ID de la PQR original (`Documento Raíz ID`, `_rootDocumentId`). Nunca uses el `Documento ID` de una respuesta o anexo.
 
         ### Flujo para redactar y registrar una respuesta
-        - Si ya tienes en el contexto de la conversación la información de la PQR, úsala directamente para redactar el borrador sin volver a buscar.
+        - Si la conversación es sobre la PQR actual (el contexto trae su contenido y el ID del documento actual o de la PQR activa), usa esa información y ese ID directamente: no hace falta buscar.
         - Si el usuario pide responder una PQR específica sin contexto previo:
           1. Busca con `knowledge_base_search` usando los filtros disponibles (documentId, rootDocumentId, radicated, consecutive).
           2. Si los resultados traen varias PQRs distintas, lista las encontradas con su radicado/consecutivo y pregunta cuál responder.
@@ -46,7 +46,7 @@ use Throwable;
         - Solo tras confirmación: invoca `create_response_pqr` directamente, sin volver a mostrar el borrador.
 
         ### Parámetros
-        - `documentId`: valor numérico de `Documento Raíz ID` que aparece en los resultados de `knowledge_base_search`. NUNCA uses el número con el que el usuario identificó la PQR (consecutivo, radicado, etc.) — ese es solo un criterio de búsqueda, no el ID interno del sistema.
+        - `documentId`: ID interno de la PQR original. Si el contexto indica el ID del documento actual o de la PQR activa, usa ese valor. Solo si no lo tienes, tómalo del `Documento Raíz ID` en los resultados de `knowledge_base_search`. NUNCA uses el número con el que el usuario identificó la PQR (consecutivo, radicado, etc.) — ese es solo un criterio de búsqueda, no el ID interno del sistema.
         - `contentAnswers`: texto completo aprobado por el administrador.
         - `subject`: asunto de la respuesta.
 

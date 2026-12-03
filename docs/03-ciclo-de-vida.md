@@ -60,6 +60,21 @@ inmutable y se muestra al funcionario en la interfaz de gestión.
 
 ---
 
+## Radicación de la respuesta y copia interna
+
+Al radicar la respuesta, `FtPqrRespuesta::afterRad()` guarda el historial (`pqr_history` tipo
+`TIPO_RESPUESTA`), crea la distribución, envía el correo al ciudadano, cierra las tareas si se marcó
+`cerrar_tareas` y, si se diligenció `copia_interna`, transfiere el documento como `COPIA`
+(`FtPqrRespuestaService::transferCopiaInterna()`).
+
+En esa transferencia, `Transfer` recibe como **origen** el `funcionario_codigo` del usuario en sesión
+(`getUser()->getCode()`, no `getId()`), que queda en `buzon_salida.origen`. Los **destinos** son los
+`iddependencia_cargo` guardados en `copia_interna`; `Transfer` los convierte a `funcionario_codigo` con
+`DESTINATION_TYPE_ROLE`. En cambio, `pqr_history.fk_funcionario` sí guarda el `idfuncionario`
+(`getId()`). Ver `changelog.md`, 2026-12-01.
+
+---
+
 ## Tiempos de respuesta
 
 Configurables por tipo de PQR en `PqrResponseTime`. Cuando se cumple el plazo sin respuesta, la PQR

@@ -188,7 +188,7 @@ class FtPqrRespuestaService extends ModelService
         if ($this->getModel()->copia_interna) {
             $Transfer     = new Transfer(
                 $this->getModel()->getDocument(),
-                $this->serviceLocator->getSecurity()->getUser()->getId(),
+                $this->serviceLocator->getSecurity()->getUser()->getCode(),
                 BuzonSalida::NOMBRE_COPIA,
             );
             $destinations = explode(',', $this->getModel()->copia_interna);
