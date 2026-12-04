@@ -439,7 +439,13 @@ class PqrFormService
     {
         return array_map(
             fn ($f) => "ft.{$f->getName()}",
-            $this->pqrFormFieldRepository->findByPqrFormOrdered($this->entity->getId()),
+            array_filter(
+                $this->pqrFormFieldRepository->findByPqrFormOrdered($this->entity->getId()),
+                // Los anexos se almacenan en la tabla `anexos`, no en ft_pqr.
+                // Incluir esta columna física en vpqr permite que el escáner de
+                // campos huérfanos la elimine aunque el flujo de anexos siga usándola.
+                static fn ($field) => $field->getName() !== 'sys_anexos',
+            ),
         );
     }
 
