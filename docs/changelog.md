@@ -1,5 +1,13 @@
 # Changelog
 
+### 2026-12 - Tests
+
+| Fecha | Cambio | Detalles |
+|-------|--------|----------|
+| 2026-12-08 | Guarda de regresión de la ruta de `app:generate:json-translator-for-pqr` traída del núcleo | Nuevo `Tests/Integration/JsonTranslatorCommandPathTest.php`: comprueba que `getJsonFilePath()` del comando (subclase de `GenerateJsonTranslatorCommand` del núcleo) apunta a `{proyecto}/public/views/modules/pqr/translations/en_tmp.json`. Si el padre pierde el acceso al directorio del proyecto, como ocurrió al migrar a `PathResolver`, la ruta degenera en `/public/...`, la raíz del filesystem. Antes este caso vivía en `tests/Characterization/GeneratorCommandsTest.php` del núcleo, que ya no puede depender de que `pqr` esté instalado; el núcleo sigue probando solo su `app:generate:json-translator`. Sin cambios de código ni pasos manuales. |
+
+---
+
 ### 2026-12 - Correcciones
 
 | Fecha | Cambio | Detalles |
