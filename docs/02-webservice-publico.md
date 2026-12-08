@@ -82,6 +82,9 @@ Controlador `WsController/PqrPublicController.php` (import `app_ws_attributes` e
 `Resources/config/routes.yaml`, nombres de ruta `pqr_ws_*`). Firewall `public_ws` del núcleo: anónimos, sin
 `Authorization`. Lógica en `Service/PqrPublicSubmissionService.php` y `Service/PqrPublicLookupService.php`.
 Respuesta estándar `{"message": "OK", "data": ...}` (`JsonResponseService`); 429 al superar el límite.
+Los límites `pqr_*` se definen en `Resources/config/rate_limiter.yaml` de este bundle (el núcleo lo importa
+desde `config/packages/rate_limiter.yaml`); `public_upload_by_ip` es del núcleo porque lo comparten otras
+pantallas públicas.
 
 | Método | Ruta | Parámetros | Respuesta (`data`) | Límite por IP |
 |---|---|---|---|---|

@@ -1,0 +1,31 @@
+# Limiters de la zona pública de PQR. Los importa config/packages/rate_limiter.yaml del núcleo
+# (glob src/Bundles/*/Resources/config/rate_limiter.yaml) y los aplica el atributo
+# #[RateLimited('<nombre>')] del núcleo (KernelSubscriber), contando por IP del cliente.
+# Mismo almacenamiento que los del núcleo (pool cache.rate_limiter, compartido entre instancias).
+framework:
+  rate_limiter:
+    limiters:
+      # Radicación desde el formulario público y el webservice (CaptchaController::saveDocument,
+      # WebserviceController::saveDocument y PqrPublicController::submit).
+      pqr_webservice_by_ip:
+        policy: 'sliding_window'
+        limit: 30
+        interval: '1 hour'
+
+      # Consulta pública del estado de una PQR.
+      pqr_status_by_ip:
+        policy: 'sliding_window'
+        limit: 30
+        interval: '1 hour'
+
+      # Línea de tiempo pública de una PQR.
+      pqr_timeline_by_ip:
+        policy: 'sliding_window'
+        limit: 120
+        interval: '1 hour'
+
+      # Autocompletar del formulario público (alto tráfico legítimo mientras se escribe).
+      pqr_autocomplete_by_ip:
+        policy: 'sliding_window'
+        limit: 600
+        interval: '1 hour'
