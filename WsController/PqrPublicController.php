@@ -23,6 +23,12 @@ use Throwable;
  */
 final class PqrPublicController extends AbstractController
 {
+    /**
+     * Acción de reCAPTCHA v3 del formulario de radicación de PQR: la envía la plantilla
+     * Services/controllers/templates/formPqr.js.php y la exige submit().
+     */
+    public const string RECAPTCHA_ACTION = 'pqr_submit';
+
     public function __construct(
         private readonly PqrPublicSubmissionService $submissionService,
         private readonly PqrPublicLookupService $lookupService,
@@ -65,7 +71,7 @@ final class PqrPublicController extends AbstractController
             if ($recaptchaVerifier->isEnabled()) {
                 $recaptchaVerifier->verify(
                     (string) $request->request->get('tokenRecaptcha'),
-                    RecaptchaVerifier::ACTION_PQR_SUBMIT,
+                    self::RECAPTCHA_ACTION,
                 );
             }
 

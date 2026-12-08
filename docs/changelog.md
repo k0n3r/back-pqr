@@ -1,5 +1,15 @@
 # Changelog
 
+### 2026-12 - Seguridad (acción de reCAPTCHA del formulario público definida en el bundle)
+
+| Fecha | Cambio | Detalles |
+|-------|--------|----------|
+| 2026-12-08 | La acción de reCAPTCHA del formulario público de PQR se define en el bundle, no en el núcleo | `WsController/PqrPublicController.php::submit()` (`POST /api/ws/pqr/documents`) exigía `RecaptchaVerifier::ACTION_PQR_SUBMIT`, una constante del núcleo que existía solo para este bundle; el núcleo no debe nombrar módulos y la quitó (rama `develop_php8_auditoria`, entrada 2026-12-08 de su changelog). Nueva constante `PqrPublicController::RECAPTCHA_ACTION = 'pqr_submit'`: la usan `submit()` al llamar a `RecaptchaVerifier::verify()` y la plantilla `Services/controllers/templates/formPqr.js.php` (variable `$recaptchaAction` en `grecaptcha.execute()`), así la página y el servidor no pueden divergir. El valor no cambia: no hay que regenerar el formulario y el ciudadano no nota nada (comprobado renderizando la plantilla). Tests: `Tests/Integration/PqrPublicEndpointsTest.php` y `Tests/Integration/LegacyNoCaptchaRouteTest.php` en verde (27 junto con `RecaptchaVerifierTest` del núcleo). Detalle en [02-webservice-publico.md](02-webservice-publico.md) y en `docs/funcionalidades/anti-automatizacion-ws.md` del núcleo. |
+
+**Impacto:** núcleo y bundle siguen en el mismo despliegue. Con el núcleo del 2026-12-08 en adelante, la versión anterior de este bundle (2026-11-25 a 2026-12-07) falla al radicar una PQR por `/api/ws/pqr/documents` con captcha configurado, porque usa la constante que el núcleo quitó. Sin pasos manuales.
+
+---
+
 ### 2026-12 - Tests
 
 | Fecha | Cambio | Detalles |

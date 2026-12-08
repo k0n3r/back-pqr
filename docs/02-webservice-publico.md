@@ -111,11 +111,14 @@ bundle se declara ahí, con un comentario que diga por qué es pública, o ese t
 - **Captcha:** solo si `APP_RECAPTCHA_SECRET_KEY` y `APP_RECAPTCHA_PUBLIC_KEY` tienen valor
   (`RecaptchaVerifier::isEnabled()` del núcleo); el formulario pinta el captcha si
   `APP_RECAPTCHA_PUBLIC_KEY` tenía valor al generar. Deben ir juntas. Desde 2026-11-25 el formulario
-  envía la acción `pqr_submit` (`RecaptchaVerifier::ACTION_PQR_SUBMIT`) y el núcleo comprueba además
-  puntaje (`APP_RECAPTCHA_MIN_SCORE`), acción y dominio de la respuesta de reCAPTCHA v3; según
-  `APP_RECAPTCHA_MODE`, en `log` solo lo registra en `core_logger` (*"Captcha check failed"*) y en
-  `enforce` lo rechaza (`Invalid Captcha`). Un formulario generado antes envía `submit` y queda
-  registrado como `action_mismatch`: regenerar. Detalle en
+  envía la acción `pqr_submit` y el núcleo comprueba además puntaje (`APP_RECAPTCHA_MIN_SCORE`),
+  acción y dominio de la respuesta de reCAPTCHA v3; según `APP_RECAPTCHA_MODE`, en `log` solo lo
+  registra en `core_logger` (*"Captcha check failed"*) y en `enforce` lo rechaza (`Invalid Captcha`).
+  Un formulario generado antes envía `submit` y queda registrado como `action_mismatch`: regenerar.
+  La acción es la constante `PqrPublicController::RECAPTCHA_ACTION` de este bundle: la usan
+  `submit()` al llamar a `RecaptchaVerifier::verify()` y la plantilla `formPqr.js.php` en
+  `grecaptcha.execute()`, así que no pueden divergir (hasta el 2026-12-07 era
+  `RecaptchaVerifier::ACTION_PQR_SUBMIT` del núcleo, que ya no existe). Detalle en
   `docs/funcionalidades/anti-automatizacion-ws.md` del núcleo.
 
 ### Anexos (`POST /files`, `DELETE /files/{ref}`)
