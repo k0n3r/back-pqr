@@ -85,6 +85,9 @@ Respuesta estándar `{"message": "OK", "data": ...}` (`JsonResponseService`); 42
 Los límites `pqr_*` se definen en `Resources/config/rate_limiter.yaml` de este bundle (el núcleo lo importa
 desde `config/packages/rate_limiter.yaml`); `public_upload_by_ip` es del núcleo porque lo comparten otras
 pantallas públicas.
+Las 6 rutas están declaradas como anónimas en `Tests/Security/route-inventory.php` (clave `anonymous`), que
+lee el inventario de rutas anónimas del núcleo (`AnonymousRouteInventoryTest`): una ruta pública nueva del
+bundle se declara ahí, con un comentario que diga por qué es pública, o ese test falla.
 
 | Método | Ruta | Parámetros | Respuesta (`data`) | Límite por IP |
 |---|---|---|---|---|
@@ -136,7 +139,7 @@ ver `docs/changelog.md` 2026-11-15). Se retiran cuando todos los clientes tengan
 
 | Método | Ruta | Estado |
 |---|---|---|
-| `POST` | `/api/pqr/webservice/saveDocument` | Sin captcha; acepta `formatId`, `dependencia` y rutas del cuerpo. Es la ruta de los formularios generados sin `APP_RECAPTCHA_PUBLIC_KEY`. Desde 2026-11-25 lleva `#[RequiresCaptchaForPublicToken]` (núcleo): con el token heredado y el captcha configurado, en modo `log` de `APP_PUBLIC_LEGACY_TOKEN_MODE` registra en `core_logger` *"Public legacy token used a no-captcha route while captcha is enabled"*; en `enforce` exige captcha válido (antes un script la usaba para saltarse el captcha) |
+| `POST` | `/api/pqr/webservice/saveDocument` | Sin captcha; acepta `formatId`, `dependencia` y rutas del cuerpo. Es la ruta de los formularios generados sin `APP_RECAPTCHA_PUBLIC_KEY`. Desde 2026-11-25 lleva `#[RequiresCaptchaForPublicToken]` (núcleo): con el token heredado y el captcha configurado, en modo `log` de `APP_PUBLIC_LEGACY_TOKEN_MODE` registra en `core_logger` *"Public legacy token used a no-captcha route while captcha is enabled"*; en `enforce` exige captcha válido (antes un script la usaba para saltarse el captcha). Test: `Tests/Integration/LegacyNoCaptchaRouteTest.php` |
 | `POST` | `/api/pqr/captcha/saveDocument` | Sin cambios (captcha vía `IHasCaptcha`; acción esperada `submit`, la de los formularios sin regenerar) |
 | `GET` | `/api/pqr/searchByNumber` | Delega en `PqrPublicLookupService::searchByNumber()` |
 | `GET` | `/api/pqr/historyForTimeline` | Delega en `PqrPublicLookupService::timeline()` (parámetro `infoCryp`) |
