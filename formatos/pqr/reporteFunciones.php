@@ -23,7 +23,7 @@ if (file_exists($fileAdditionalFunctions)) {
     include_once $fileAdditionalFunctions;
 }
 
-$fileAdditionalFunctions = dirname(__DIR__, 3).'/client/pqr/functionsReportPqr.php';
+$fileAdditionalFunctions = LegacyServiceLocator::getInstance()->projectDir.'/src/Bundles/client/pqr/functionsReportPqr.php';
 if (file_exists($fileAdditionalFunctions)) {
     include_once $fileAdditionalFunctions;
 }
