@@ -65,3 +65,9 @@ Las migraciones están en `Resources/migrations/`. Se ejecutan con:
 ```bash
 php bin/console doctrine:migrations:migrate
 ```
+
+En una instalación nueva, `doctrine:schema:create` ya crea las tablas `pqr_*` desde las entidades antes de que
+corran estas migraciones (el snapshot de migraciones del núcleo no incluye las del bundle). Por eso
+`Version20200103155146`, que crea las 9 tablas base, crea cada una solo si no existe. Toda migración nueva que
+cree una tabla con entidad debe comprobar antes `$schema->hasTable()`, o la instalación aborta con
+`The table with name "…" already exists.` (ver `docs/migraciones-mantenimiento.md` del núcleo).
