@@ -23,32 +23,30 @@ final class Version20200103155146 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $table = $schema->createTable('pqr_form_fields');
-        $this->tablePqrFormFields($table);
+        $this->createTableIfMissing($schema, 'pqr_form_fields', $this->tablePqrFormFields(...));
+        $this->createTableIfMissing($schema, 'pqr_html_fields', $this->tablePqrHtmlFields(...));
+        $this->createTableIfMissing($schema, 'pqr_forms', $this->tablePqrForm(...));
+        $this->createTableIfMissing($schema, 'pqr_backups', $this->tablePqrBackup(...));
+        $this->createTableIfMissing($schema, 'pqr_notifications', $this->tablePqrNotify(...));
+        $this->createTableIfMissing($schema, 'pqr_history', $this->tablePqrHistory(...));
+        $this->createTableIfMissing($schema, 'pqr_noty_messages', $this->tablePqrNotyMessages(...));
+        $this->createTableIfMissing($schema, 'pqr_response_times', $this->tablePqrResponseTime(...));
+        $this->createTableIfMissing($schema, 'pqr_balancer', $this->tablePqrBalancer(...));
+    }
 
-        $table2 = $schema->createTable('pqr_html_fields');
-        $this->tablePqrHtmlFields($table2);
+    /**
+     * En una instalación nueva `doctrine:schema:create` ya creó estas tablas desde las entidades
+     * del bundle antes de correr las migraciones; crearlas de nuevo aborta con TableAlreadyExists.
+     *
+     * @param callable(Table): void $defineColumns
+     */
+    private function createTableIfMissing(Schema $schema, string $tableName, callable $defineColumns): void
+    {
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
-        $table3 = $schema->createTable('pqr_forms');
-        $this->tablePqrForm($table3);
-
-        $table4 = $schema->createTable('pqr_backups');
-        $this->tablePqrBackup($table4);
-
-        $table6 = $schema->createTable('pqr_notifications');
-        $this->tablePqrNotify($table6);
-
-        $table7 = $schema->createTable('pqr_history');
-        $this->tablePqrHistory($table7);
-
-        $table8 = $schema->createTable('pqr_noty_messages');
-        $this->tablePqrNotyMessages($table8);
-
-        $table9 = $schema->createTable('pqr_response_times');
-        $this->tablePqrResponseTime($table9);
-
-        $table10 = $schema->createTable('pqr_balancer');
-        $this->tablePqrBalancer($table10);
+        $defineColumns($schema->createTable($tableName));
     }
 
     private function tablePqrFormFields(Table $table): void
