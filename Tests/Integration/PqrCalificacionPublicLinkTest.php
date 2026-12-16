@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Bundles\pqr\Tests\Integration;
 
 use App\Service\LegacyServiceLocator;
+use App\Tests\Support\DbFixtureFactory;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Saia\controllers\CryptController;
@@ -19,7 +20,8 @@ use Symfony\Component\HttpKernel\KernelInterface;
  * respuesta, y con ella se crea UNA calificación vinculada a esa respuesta. El mecanismo es del
  * núcleo, que prueba el resto en `tests/Integration/Security/PublicDocumentLinkEndpointsTest.php`;
  * aquí va el caso del formato hijo `pqr_calificacion`, que solo existe con este bundle.
- * Todo corre en una transacción que se revierte.
+ * Todo corre en una transacción que se revierte: la respuesta PQR padre la crea el propio test, así
+ * que no hace falta limpiar lo que inserta la fábrica.
  */
 final class PqrCalificacionPublicLinkTest extends KernelTestCase
 {
@@ -29,6 +31,7 @@ final class PqrCalificacionPublicLinkTest extends KernelTestCase
     private KernelInterface $httpKernel;
     private Connection $connection;
     private string $clientIp;
+    private DbFixtureFactory $fx;
 
     protected function setUp(): void
     {
@@ -36,6 +39,7 @@ final class PqrCalificacionPublicLinkTest extends KernelTestCase
         self::getContainer()->get(LegacyServiceLocator::class);
         $this->connection = self::getContainer()->get(Connection::class);
         $this->connection->beginTransaction();
+        $this->fx = new DbFixtureFactory($this->connection);
 
         // Los límites por IP guardan su estado en cache.app, que sobrevive entre ejecuciones.
         $this->clientIp = sprintf('10.%d.%d.%d', random_int(0, 255), random_int(0, 255), random_int(1, 254));
@@ -49,13 +53,7 @@ final class PqrCalificacionPublicLinkTest extends KernelTestCase
 
     public function testChildFormRequiresTheParentLinkAndIsBoundToTheParent(): void
     {
-        $parent = $this->connection->fetchAssociative(
-            'SELECT d.iddocumento, ft.idft_pqr_respuesta FROM documento d
-               JOIN ft_pqr_respuesta ft ON ft.documento_iddocumento = d.iddocumento ORDER BY d.iddocumento',
-        );
-        if (!$parent) {
-            self::markTestSkipped('No hay respuestas PQR en la base de datos de pruebas');
-        }
+        $parent = $this->createAnswer();
 
         $calificacionFormat = $this->formatId('pqr_calificacion');
         $answers = [
@@ -89,6 +87,42 @@ final class PqrCalificacionPublicLinkTest extends KernelTestCase
             $this->request('POST', self::CALIFICACION.'/documents', $answers, $capability)->getStatusCode(),
             'La capacidad del hijo es de un solo uso',
         );
+    }
+
+    /**
+     * Respuesta PQR mínima, padre de la calificación, colgada de su PQR (la radicación del hijo sube
+     * hasta el documento raíz por `ft_pqr_respuesta.ft_pqr`).
+     *
+     * @return array{iddocumento: int, idft_pqr_respuesta: int}
+     */
+    private function createAnswer(): array
+    {
+        $pqrId      = $this->fx->insertId('ft_pqr', ['documento_iddocumento' => $this->createDocument('pqr')]);
+        $documentId = $this->createDocument('pqr_respuesta');
+
+        return [
+            'iddocumento'        => $documentId,
+            'idft_pqr_respuesta' => $this->fx->insertId('ft_pqr_respuesta', [
+                'documento_iddocumento' => $documentId,
+                'ft_pqr'                => $pqrId,
+                'asunto'                => 'Respuesta PQR de prueba',
+            ]),
+        ];
+    }
+
+    private function createDocument(string $format): int
+    {
+        $now = date('Y-m-d H:i:s');
+
+        return $this->fx->insertId('documento', [
+            'numero'            => 1,
+            'fecha'             => $now,
+            'fecha_creacion'    => $now,
+            'formato_idformato' => $this->formatId($format),
+            'plantilla'         => $format,
+            'estado'            => 'APROBADO',
+            'descripcion'       => "Documento $format de prueba",
+        ]);
     }
 
     /**
