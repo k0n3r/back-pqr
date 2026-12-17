@@ -29,6 +29,7 @@ use Saia\models\formatos\CamposFormato;
 use Doctrine\ORM\EntityManagerInterface;
 use Saia\models\Funcionario;
 use App\EventSubscriber\Mailer\MailSubscriber;
+use App\Service\Holiday\BusinessDayService;
 use App\services\models\ModelService\ModelService;
 use DateInterval;
 use DateTime;
@@ -241,7 +242,7 @@ class FtPqrService extends ModelService
             $interval = sprintf("P%sD", $days);
             $DateTime->add(new DateInterval($interval));
         } else {
-            $DateTime = (DateController::addBusinessDays($Created, $days));
+            $DateTime = $this->serviceLocator->get(BusinessDayService::class)->addBusinessDays($Created, $days);
         }
 
         $DateTime->setTime(23, 59, 59);
@@ -1013,7 +1014,7 @@ class FtPqrService extends ModelService
         $DateTime = DateController::getDateTimeFromDataBase($this->getDocument()->fecha);
         $DateTime->setTime(0, 0);
 
-        return DateController::diasHabilesEntreFechas($DateTime, $now);
+        return (string) $this->serviceLocator->get(BusinessDayService::class)->countBusinessDaysBetween($DateTime, $now);
     }
 
     /**

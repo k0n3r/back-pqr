@@ -1,5 +1,13 @@
 # Changelog
 
+### 2026-12 - Mantenimiento
+
+| Fecha | Cambio | Detalles |
+|-------|--------|----------|
+| 2026-12-17 | El vencimiento y los días de espera en días hábiles se calculan con `BusinessDayService` del núcleo | `Services/FtPqrService.php`: `getDateForType()` (fecha de vencimiento) y `getDaysWait()` (días transcurridos, columna del reporte) usan `App\Service\Holiday\BusinessDayService` en lugar de `DateController::addBusinessDays()` y `diasHabilesEntreFechas()`, deprecados en el núcleo. Los resultados no cambian. Dos tests nuevos en `Tests/Integration/FtPqrServiceDeadlineTest.php`: ambos cálculos saltan los días no hábiles activos y cuentan los desactivados. **Requiere** el núcleo del 2026-12-17 o posterior, actualizado antes que el módulo o a la vez: con un núcleo anterior el servicio no existe y fallan el vencimiento en días hábiles y los días de espera. Sin cambios en el front ni pasos manuales. |
+
+---
+
 ### 2026-12 - Tests
 
 | Fecha | Cambio | Detalles |
