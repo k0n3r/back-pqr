@@ -29,6 +29,7 @@ use Saia\models\formatos\CamposFormato;
 use Doctrine\ORM\EntityManagerInterface;
 use Saia\models\Funcionario;
 use App\EventSubscriber\Mailer\MailSubscriber;
+use App\Service\Holiday\BusinessDayService;
 use App\services\models\ModelService\ModelService;
 use DateInterval;
 use DateTime;
@@ -49,8 +50,6 @@ use Saia\models\tarea\Tarea;
 use Saia\models\Tercero;
 use Saia\models\vistas\VfuncionarioDc;
 use Symfony\Component\Mime\Email;
-use Symfony\Component\Mime\Part\DataPart;
-use Symfony\Component\Mime\Part\File;
 use Throwable;
 
 class FtPqrService extends ModelService
@@ -241,7 +240,7 @@ class FtPqrService extends ModelService
             $interval = sprintf("P%sD", $days);
             $DateTime->add(new DateInterval($interval));
         } else {
-            $DateTime = (DateController::addBusinessDays($Created, $days));
+            $DateTime = $this->serviceLocator->get(BusinessDayService::class)->addBusinessDays($Created, $days);
         }
 
         $DateTime->setTime(23, 59, 59);
@@ -537,12 +536,6 @@ class FtPqrService extends ModelService
         $email = (new Email());
 
         $Documento = $this->getDocument();
-        $file      = $Documento->getPdfFile();
-        // El PDF de la PQR es esencial: sigue adjunto aunque los anexos superen el umbral y viajen
-        // por enlace (ver MailerService::send(), $keepAttached).
-        $pdfPart = new DataPart(new File($file->getSplFileInfo()->getPathname()), $file->getSplFileInfo()->getFilename());
-        $email->addPart($pdfPart);
-
         $records = $Documento->getService()->getAllFilesAnexos(true);
         foreach ($records as $Anexos) {
             $file = $this->serviceLocator->getFileResolver()->fromStoragePath($Anexos->ruta);
@@ -563,7 +556,7 @@ class FtPqrService extends ModelService
             json_encode($params),
         );
 
-        $this->serviceLocator->getMailerService()->send($email, 'pqr.radicado.solicitante', keepAttached: [$pdfPart]);
+        $this->serviceLocator->getMailerService()->sendWithDocumentPdf($email, $Documento, 'pqr.radicado.solicitante');
 
         return true;
     }
@@ -648,9 +641,6 @@ class FtPqrService extends ModelService
                 ->html($message)
                 ->to(...$emails);
 
-            $file = $Documento->getPdfFile();
-            $email->attach($file->getContent(), $file->getSplFileInfo()->getFilename());
-
             $params = [
                 'documentId' => $Documento->getPK(),
             ];
@@ -660,7 +650,7 @@ class FtPqrService extends ModelService
                 json_encode($params),
             );
 
-            $this->serviceLocator->getMailerService()->send($email, 'pqr.radicado.configurados');
+            $this->serviceLocator->getMailerService()->sendWithDocumentPdf($email, $Documento, 'pqr.radicado.configurados');
         }
 
         return true;
@@ -715,10 +705,14 @@ class FtPqrService extends ModelService
             $data['nombre'] = 'Anónimo';
         }
 
-        $Tercero = Tercero::findByAttributes([
-            'identificacion' => $data['identificacion'],
-            'estado'         => 1,
-        ]);
+        // IDENTIFICACION_INDEFINIDA la comparten todos los que no tienen identificación: buscar por ella traía (e
+        // inactivaba) a otra persona. TerceroService ya reemplaza al de la misma persona por su correo.
+        $Tercero = (string)$data['identificacion'] === Tercero::IDENTIFICACION_INDEFINIDA
+            ? null
+            : Tercero::findByAttributes([
+                'identificacion' => $data['identificacion'],
+                'estado'         => 1,
+            ]);
 
         $Tercero        ??= new Tercero();
         $TerceroService = new TerceroService($Tercero);
@@ -1013,7 +1007,7 @@ class FtPqrService extends ModelService
         $DateTime = DateController::getDateTimeFromDataBase($this->getDocument()->fecha);
         $DateTime->setTime(0, 0);
 
-        return DateController::diasHabilesEntreFechas($DateTime, $now);
+        return (string) $this->serviceLocator->get(BusinessDayService::class)->countBusinessDaysBetween($DateTime, $now);
     }
 
     /**
