@@ -47,6 +47,7 @@ use Saia\models\documento\Documento;
 use Saia\models\formatos\Formato;
 use Saia\models\grupo\Grupo;
 use Saia\models\tarea\Tarea;
+use Saia\models\tarea\TareaEstado;
 use Saia\models\Tercero;
 use Saia\models\vistas\VfuncionarioDc;
 use Symfony\Component\Mime\Email;
@@ -858,6 +859,44 @@ class FtPqrService extends ModelService
         ];
 
         $this->saveHistory($history);
+
+        if ($textExpirationDate) {
+            $this->updateDefaultTaskDates($data['expirationDate']);
+        }
+    }
+
+    /**
+     * Mueve la tarea que se creó al radicar a la nueva fecha de vencimiento de la PQR.
+     * Las tareas creadas a mano y las que ya están cerradas (realizadas o canceladas) no se modifican.
+     *
+     * Se usa save() y no createOrUpdate() porque quien cambia el tipo no siempre tiene permiso para
+     * editar la tarea (canEdit()), y aquí la fecha la mueve el sistema.
+     *
+     * @param string $expirationDate Fecha en formato Y-m-d
+     *
+     * @return void
+     */
+    protected function updateDefaultTaskDates(string $expirationDate): void
+    {
+        $DateTime = new DateTime($expirationDate);
+        $DateTime->setTime(23, 59, 59);
+
+        $tasks = $this->getDocument()->getService()->getTasks(taskName: $this->getTaskDefaultName());
+        foreach ($tasks as $Tarea) {
+            $TareaService = $Tarea->getService();
+            $state        = (int)$TareaService->getState()?->valor;
+            if (in_array($state, [TareaEstado::REALIZADA, TareaEstado::CANCELADA], true)) {
+                continue;
+            }
+
+            $save = $TareaService->save([
+                'fecha_inicial' => $this->getTaskDefaultStartDate($DateTime),
+                'fecha_final'   => $this->getTaskDefaultEndDate($DateTime),
+            ]);
+            if (!$save) {
+                throw new ValidationFailedException($TareaService->getErrorManager()->getMessage());
+            }
+        }
     }
 
     public function updateSysOportuno(): bool
@@ -1259,7 +1298,7 @@ class FtPqrService extends ModelService
 
         return [
             'tarea'         => 0,
-            'nombre'        => 'Resolver PQR # '.$this->getDocument()->numero,
+            'nombre'        => $this->getTaskDefaultName(),
             'managers'      => [
                 [
                     'id'       => $FuncionarioDesInt->getPK(),
@@ -1274,6 +1313,16 @@ class FtPqrService extends ModelService
             'relacion_id'   => $this->getDocument()->getPK(),
             'permitir_edit' => 0,
         ];
+    }
+
+    /**
+     * Nombre de la tarea que se crea al radicar; también sirve para ubicarla después
+     *
+     * @return string
+     */
+    protected function getTaskDefaultName(): string
+    {
+        return 'Resolver PQR # '.$this->getDocument()->numero;
     }
 
     /**
