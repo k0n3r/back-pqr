@@ -5,6 +5,8 @@ Prefijo base: `/api/pqr`. Requieren autenticación SAIA (firewall `main`), excep
 
 ## Formato PQR
 
+Todas las rutas `/api/pqr/{idft}/*` de esta tabla exigen poder ver el documento de la PQR (`DocumentVoter::VIEW`; 403).
+
 | Método | Ruta                                 | Descripción                                  |
 |--------|--------------------------------------|----------------------------------------------|
 | `GET`  | `/api/pqr/{idft}/history`            | Historial de cambios de la PQR               |
@@ -23,6 +25,9 @@ Prefijo base: `/api/pqr`. Requieren autenticación SAIA (firewall `main`), excep
 | `GET`  | `/api/pqr/answers/{idft}/requestSurveyByEmail` | Envía encuesta de satisfacción al ciudadano |
 
 ## Configuración del formulario
+
+Estas rutas y las de [Campos del formulario](#campos-del-formulario) exigen el módulo `conf_plantilla_pqr`; `GET /api/pqr/decrypt`
+(en [Utilidades](#utilidades)) exige `configuracion_pqr`.
 
 | Método | Ruta                                  | Descripción                               |
 |--------|---------------------------------------|-------------------------------------------|

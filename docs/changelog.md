@@ -1,5 +1,15 @@
 # Changelog
 
+### 2026-12 - Seguridad (re-auditoría run-2)
+
+| Fecha | Cambio | Detalles |
+|-------|--------|----------|
+| 2026-12-24 | Autorización en `/api/pqr/{idft}/*`, `decrypt` y configuración del formulario | `Controller/FtPqrController.php`: cada acción exige `DocumentVoter::VIEW` del documento de la PQR (antes bastaba el `idft`). `PqrController::decrypt` exige el módulo `configuracion_pqr`. `PqrFormController` y `PqrFormFieldController` exigen el módulo `conf_plantilla_pqr`. |
+
+**Impacto:** quien usaba esas pantallas o rutas sin acceso al documento o sin el módulo recibe 403. Revisar los permisos de quienes administran el formulario PQR. Sin pasos manuales.
+
+---
+
 ### 2026-12 - Mantenimiento
 
 | Fecha | Cambio | Detalles |
