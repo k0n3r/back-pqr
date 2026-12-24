@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Bundles\pqr\Tests\Integration;
 
 use App\Tests\Support\SecurityPocTestCase;
-use PHPUnit\Framework\Attributes\Group;
 use Saia\controllers\CryptController;
 
 /**
@@ -13,7 +12,6 @@ use Saia\controllers\CryptController;
  * pqr-config-endpoints-no-authz): las rutas internas de PQR solo exigen sesión. Afirma el
  * comportamiento seguro con un funcionario de perfil general, así que falla hoy (security-open).
  */
-#[Group('security-open')]
 final class PqrInternalAuthorizationTest extends SecurityPocTestCase
 {
     public function testAUserCannotReadTheCitizenOfAnUnrelatedPqr(): void

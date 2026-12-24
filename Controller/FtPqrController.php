@@ -8,6 +8,7 @@ use App\Bundles\pqr\Entity\PqrFormField;
 use App\Bundles\pqr\Entity\PqrHistory as PqrHistoryEntity;
 use App\Bundles\pqr\formatos\pqr\FtPqr;
 use App\Bundles\pqr\helpers\UtilitiesPqr;
+use App\Security\Voter\DocumentVoter;
 use App\Bundles\pqr\Service\PqrHistoryService;
 use App\Bundles\pqr\Service\PqrService;
 use App\Exception\MissingParameterException;
@@ -29,6 +30,16 @@ use Throwable;
 class FtPqrController extends AbstractController
 {
     /**
+     * Toda acción de /api/pqr/{idft}/* exige acceso al documento de la PQR: antes se resolvían solo por
+     * el idft adivinable, sin autorización por objeto (IDOR de lectura y escritura) — auditoría run-2.
+     */
+    private function assertPqrAccess(int $idft): void
+    {
+        $FtPqr = UtilitiesPqr::getInstanceForFtId($idft);
+        $this->denyAccessUnlessGranted(DocumentVoter::VIEW, (int) $FtPqr->documento_iddocumento);
+    }
+
+    /**
      * @param int                 $idft
      * @param JsonResponseService $json
      *
@@ -39,6 +50,7 @@ class FtPqrController extends AbstractController
         int $idft,
         JsonResponseService $json,
     ): Response {
+        $this->assertPqrAccess($idft);
         try {
             $FtPqr = UtilitiesPqr::getInstanceForFtId($idft);
             $data  = [
@@ -72,6 +84,7 @@ class FtPqrController extends AbstractController
         int $idft,
         JsonResponseService $json,
     ): Response {
+        $this->assertPqrAccess($idft);
         try {
             $data = (UtilitiesPqr::getInstanceForFtId($idft))->getService()->getDataToLoadResponse();
 
@@ -94,6 +107,7 @@ class FtPqrController extends AbstractController
         JsonResponseService $json,
         Request $request,
     ): Response {
+        $this->assertPqrAccess($idft);
         try {
             $FtPqr           = UtilitiesPqr::getInstanceForFtId($idft);
             $FtPqr->sys_tipo = $request->query->get('type');
@@ -122,6 +136,7 @@ class FtPqrController extends AbstractController
         JsonResponseService $json,
         PqrService $pqrService,
     ): Response {
+        $this->assertPqrAccess($idft);
         try {
             $FtPqr    = UtilitiesPqr::getInstanceForFtId($idft);
             $DateTime = DateController::getDateTimeFromDataBase($FtPqr->sys_fecha_vencimiento);
@@ -161,6 +176,7 @@ class FtPqrController extends AbstractController
     public function getHistory(
         int $idft,
     ): JsonResponse {
+        $this->assertPqrAccess($idft);
         try {
             $records = (UtilitiesPqr::getInstanceForFtId($idft))->getService()->getRecordsHistory();
 
@@ -188,6 +204,7 @@ class FtPqrController extends AbstractController
         PqrHistoryService $pqrHistoryService,
         Security $security,
     ): Response {
+        $this->assertPqrAccess($idft);
         $Connection->beginTransaction();
         try {
             if (!$request->request->get('sys_tercero')) {
@@ -262,6 +279,7 @@ class FtPqrController extends AbstractController
         JsonResponseService $json,
         Connection $Connection,
     ): Response {
+        $this->assertPqrAccess($idft);
         $Connection->beginTransaction();
         try {
             $FtPqrService = (UtilitiesPqr::getInstanceForFtId($idft))->getService();
@@ -292,6 +310,7 @@ class FtPqrController extends AbstractController
         JsonResponseService $json,
         Connection $Connection,
     ): Response {
+        $this->assertPqrAccess($idft);
         try {
             $Connection->beginTransaction();
 

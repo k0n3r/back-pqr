@@ -12,9 +12,11 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Throwable;
 
 #[Route('/formField', name: 'formField_')]
+#[IsGranted('MODULO:conf_plantilla_pqr')]
 class PqrFormFieldController extends AbstractController
 {
     #[Route('', name: 'store', methods: ['POST'])]

@@ -21,10 +21,14 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
 #[Route('/form', name: 'form_')]
+// La configuración del formulario PQR es administración (módulo Formulario PQRSF): antes estas rutas
+// no tenían autorización y cualquier ROLE_USER reconfiguraba el formulario (auditoría run-2).
+#[IsGranted('MODULO:conf_plantilla_pqr')]
 class PqrFormController extends AbstractController
 {
     #[Route('/textFields', name: 'getTextFields', methods: ['GET'])]

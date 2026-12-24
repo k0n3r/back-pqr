@@ -19,6 +19,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 use App\Security\Attribute\LegacyPublicEndpoint;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class PqrController extends AbstractController
 {
@@ -58,6 +59,9 @@ class PqrController extends AbstractController
         }
     }
 
+    // decrypt era un oráculo de descifrado genérico (app_secret_key) alcanzable por cualquier ROLE_USER:
+    // ahora exige administración de PQR (auditoría run-2).
+    #[IsGranted('MODULO:configuracion_pqr')]
     #[Route('/decrypt', name: 'decrypt', methods: ['GET'])]
     public function decrypt(
         Request $request,
