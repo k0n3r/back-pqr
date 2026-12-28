@@ -1220,6 +1220,47 @@ class FtPqrService extends ModelService
     }
 
     /**
+     * Vuelve a calcular el vencimiento de una PQR ya radicada y pone al día lo que depende de él:
+     * fecha límite del documento, tarea automática y oportunidad de la respuesta.
+     *
+     * @return void
+     */
+    public function recalculateExpirationDate(): void
+    {
+        $this->updateFechaVencimiento();
+
+        $expirationDate = $this->getExpirationDate()->format('Y-m-d');
+        $this->updateDefaultTaskDates($expirationDate);
+
+        $oldOportuno = $this->getModel()->sys_oportuno;
+        $newOportuno = $this->getRespuestaOportuna($expirationDate);
+
+        // getRespuestaOportuna() compara con hoy, que solo sirve en el momento de cerrar la solicitud
+        if ($this->getModel()->sys_estado == FtPqr::ESTADO_TERMINADO) {
+            if (!$this->getModel()->sys_fecha_terminado) {
+                return;
+            }
+            $finishedAt  = DateController::getDateTimeFromDataBase($this->getModel()->sys_fecha_terminado);
+            $newOportuno = $finishedAt->format('Y-m-d') <= $expirationDate
+                ? FtPqr::OPORTUNO_CERRADAS_A_TERMINO
+                : FtPqr::OPORTUNO_CERRADAS_FUERA_DE_TERMINO;
+        }
+
+        if ($newOportuno == $oldOportuno) {
+            return;
+        }
+
+        if (!$this->save(['sys_oportuno' => $newOportuno])) {
+            throw new ValidationFailedException($this->getErrorManager()->getMessage());
+        }
+
+        $this->saveHistory([
+            'tipo'        => PqrHistoryEntity::TIPO_CAMBIO_ESTADO,
+            'descripcion' => "Se actualiza la oportunidad en la respuesta de : $oldOportuno a $newOportuno",
+        ]);
+    }
+
+    /**
      * Registra la distribucion
      *
      * @return void
