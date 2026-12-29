@@ -94,7 +94,7 @@ bundle se declara ahí, con un comentario que diga por qué es pública, o ese t
 | `POST` | `/files` | multipart `file`, `field` (nombre del campo de anexos) | `{ref, name}` | `public_upload_by_ip` (60/h) |
 | `DELETE` | `/files/{ref}` | — | vacío; siempre OK, exista o no la referencia | `public_upload_by_ip` |
 | `POST` | `/documents` | campos del formulario, `tokenRecaptcha`, `geolocalizacion`, `sys_anonimo` | `{number, messageBody}` | `pqr_webservice_by_ip` (30/h, compartido con los endpoints antiguos) |
-| `GET` | `/status` | `numero` (obligatorio), `sys_email` | lista de `{fecha, descripcion[], url}` (url = enlace `infoQR`) | `pqr_status_by_ip` (30/h) |
+| `GET` | `/status` | `numero` (obligatorio, coincidencia exacta), `sys_email` | lista de `{fecha, descripcion[], url}` (url = enlace `infoQR`) | `pqr_status_by_ip` (30/h) |
 | `GET` | `/timeline` | `data` (valor cifrado del QR) | historial para la línea de tiempo | `pqr_timeline_by_ip` (120/h) |
 | `GET` | `/fields/{name}/options` | `term` o `id` | **sin envoltura**: `{"results": [{id, text}]}` (formato select2); `[]` ante cualquier error o campo inactivo | `pqr_autocomplete_by_ip` (600/h) |
 

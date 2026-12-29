@@ -6,6 +6,7 @@ namespace App\Bundles\pqr\Tests\Integration;
 
 use App\Bundles\pqr\Repository\PqrLookupRepository;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ParameterType;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
@@ -33,6 +34,18 @@ final class PqrLookupRepositoryTest extends KernelTestCase
         self::assertStringContainsString('ft_pqr', $sql);
         self::assertStringContainsString('documento', $sql);
         self::assertStringContainsString('d.numero = :numero', $sql);
+        self::assertSame('123', $qb->getParameter('numero'));
+    }
+
+    /**
+     * `documento.numero` es varchar: enlazado como entero, el motor convierte la columna fila por
+     * fila, no usa su índice y recorre toda la tabla de PQR.
+     */
+    public function testBuildSearchByNumberQueryEnlazaElNumeroComoTexto(): void
+    {
+        $qb = $this->repository()->buildSearchByNumberQuery(' 123 ');
+
+        self::assertSame(ParameterType::STRING, $qb->getParameterType('numero'));
         self::assertSame('123', $qb->getParameter('numero'));
     }
 

@@ -1,5 +1,15 @@
 # Changelog
 
+### 2026-12 - Rendimiento (búsqueda por número de radicado)
+
+| Fecha | Cambio | Detalles |
+|-------|--------|----------|
+| 2026-12-29 | La búsqueda de PQR por número enlaza el número como texto | `Repository/PqrLookupRepository.php::buildSearchByNumberQuery()`: `documento.numero` es varchar y, enlazado como entero, el motor convertía la columna fila por fila, no usaba su índice y daba por iguales `123` y `123X`. Ahora se enlaza como texto, sin espacios a los lados. |
+
+**Impacto:** en `GET /api/ws/pqr/status` y `GET /api/pqr/searchByNumber` la coincidencia es exacta: `00123` ya no encuentra `123`. Sin pasos manuales.
+
+---
+
 ### 2026-12 - Seguridad (re-auditoría run-2)
 
 | Fecha | Cambio | Detalles |

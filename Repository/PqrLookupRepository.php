@@ -42,7 +42,8 @@ final readonly class PqrLookupRepository
             ->where('d.estado<>:estado')
             ->setParameter('estado', Documento::ELIMINADO)
             ->andWhere('d.numero = :numero')
-            ->setParameter('numero', $numero, ParameterType::INTEGER);
+            // Como texto: la columna es varchar y comparada con un entero no usa su índice.
+            ->setParameter('numero', trim($numero));
     }
 
     /**
