@@ -25,11 +25,11 @@ readonly class ChangeStatusOfOportunoField implements ScheduledTaskInterface
     ) {
     }
 
-    public function execute(): bool
+    public function execute(): void
     {
         $this->userLoginService->loginUserIfNotAuthenticated();
 
-        $response = true;
+        $failed = 0;
 
         $records = $this->connection
             ->createQueryBuilder()
@@ -56,10 +56,15 @@ readonly class ChangeStatusOfOportunoField implements ScheduledTaskInterface
             } catch (Throwable $th) {
                 $this->connection->rollBack();
                 $this->logger->error($th->getMessage());
-                $response = false;
+                $failed++;
             }
         }
 
-        return $response;
+        // La excepción hace que el programador de tareas avise por correo; los demás registros ya quedaron guardados.
+        if ($failed > 0) {
+            throw new RuntimeException(
+                $this->translator->trans('solicitudes_sin_actualizar_oportunidad', ['total' => $failed]),
+            );
+        }
     }
 }
