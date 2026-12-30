@@ -37,6 +37,9 @@ class FtPqr extends FtPqrProperties
     public const int ESTADO_FRE_IMP_SEV_MEDIO = 2;
     public const int ESTADO_FRE_IMP_SEV_ALTO  = 3;
 
+    /** Caracteres desde los que un campo se muestra fuera de la tabla (ver getFieldRow()). */
+    private const int MAX_ROW_TEXT_LENGTH = 1000;
+
     public const string OPORTUNO_PENDIENTES_SIN_VENCER     = 'PENDIENTES SIN VENCER';
     public const string OPORTUNO_VENCIDAS_SIN_CERRAR       = 'VENCIDAS SIN CERRAR';
     public const string OPORTUNO_CERRADAS_A_TERMINO        = 'CERRADAS A TERMINO';
@@ -378,13 +381,37 @@ class FtPqr extends FtPqrProperties
                 $key = substr($key, 0, $pos);
             }
 
-            $tr[$key] = '<tr>
-                <td style="width:50%"><strong>'.mb_strtoupper($key, 'UTF-8').'</strong></td>
-                <td style="width:50%">'.htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8').'</td>
-            </tr>';
+            $tr[$key] = $this->getFieldRow((string)$key, (string)$value);
         }
 
         return $tr;
+    }
+
+    /**
+     * Fila de un campo en el mostrar. mPDF no parte una fila entre páginas: la pasa completa a la
+     * siguiente o le encoge la letra. Por eso un texto largo sale de la tabla, que se cierra antes y
+     * se vuelve a abrir después.
+     */
+    private function getFieldRow(string $label, string $value): string
+    {
+        $label = mb_strtoupper($label, 'UTF-8');
+        $text  = htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+
+        if (mb_strlen($value, 'UTF-8') > self::MAX_ROW_TEXT_LENGTH) {
+            return <<<HTML
+                </table>
+                <div style="padding:8px"><strong>$label</strong></div>
+                <div style="padding:0 8px 8px 8px;text-align:justify">$text</div>
+                <table class="table table-borderless" style="width:100%">
+                HTML;
+        }
+
+        return <<<HTML
+            <tr>
+                <td style="width:50%"><strong>$label</strong></td>
+                <td style="width:50%">$text</td>
+            </tr>
+            HTML;
     }
 
     /**

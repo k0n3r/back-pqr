@@ -628,19 +628,7 @@ class PqrFormService
         $selectedFields = $nameOfSeletedFields = [];
         foreach ($fields as $PqrFormField) {
             $nameOfSeletedFields[] = $PqrFormField['name'];
-            $type                  = $PqrFormField['type_saia'];
-            $selectedFields[]      = match ($type) {
-                'Text', 'Textarea' => [
-                    'title' => strtoupper($PqrFormField['label']),
-                    'field' => "{*{$PqrFormField['name']}*}",
-                    'align' => 'center',
-                ],
-                default => [
-                    'title' => strtoupper($PqrFormField['label']),
-                    'field' => "{*get_{$PqrFormField['name']}@idft,{$PqrFormField['name']}*}",
-                    'align' => 'center',
-                ],
-            };
+            $selectedFields[]      = $this->getReportColumn($PqrFormField);
         }
 
         //REPORTE PENDIENTE
@@ -700,6 +688,25 @@ class PqrFormService
         }
     }
 
+
+    /**
+     * Columna de un campo del formulario en la grilla de los reportes. Textarea y Email se guardan tal
+     * como los escribe el ciudadano: los escapa la grilla. Text ya se guarda con entidades HTML.
+     */
+    private function getReportColumn(array $field): array
+    {
+        $column = [
+            'title' => strtoupper($field['label']),
+            'field' => "{*{$field['name']}*}",
+            'align' => 'center',
+        ];
+
+        return match ($field['type_saia']) {
+            'Text'              => $column,
+            'Textarea', 'Email' => [...$column, 'escape' => true],
+            default             => [...$column, 'field' => "{*get_{$field['name']}@idft,{$field['name']}*}"],
+        };
+    }
 
     /**
      * Obtiene los campos y el info por defecto

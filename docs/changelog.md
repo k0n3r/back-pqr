@@ -1,5 +1,18 @@
 # Changelog
 
+### 2026-12 - Correcciones en reportes, PDF y formulario de respuesta
+
+| Fecha | Cambio | Detalles |
+|-------|--------|----------|
+| 2026-12-30 | Fix: los campos de tipo email salían como «-» en los reportes | `PqrFormService::updateReport()` muestra el valor directo; antes la columna llamaba a una función que ese tipo no genera. La columna lleva `escape`, porque el correo se guarda tal como lo escribe el ciudadano y sin escaparlo permitía ejecutar HTML en la sesión de quien abre el reporte. |
+| 2026-12-30 | Seguridad: los textos largos de los reportes se muestran escapados | `PqrFormService::getReportColumn()`: un `Textarea` podía ejecutar HTML escrito por el ciudadano en la sesión de quien abre el reporte. Si el campo guarda texto con formato, en la grilla se ven las etiquetas. |
+| 2026-12-30 | Fix: un texto largo dejaba la primera página del PDF casi en blanco o salía con letra ilegible | `FtPqr::getFieldRow()`: desde más de 1000 caracteres (`MAX_ROW_TEXT_LENGTH`) el campo sale de la tabla y ocupa el ancho completo, porque mPDF no parte una fila entre páginas. |
+| 2026-12-30 | Fix: la ciudad de origen no cargaba en `/ws/pqr_respuesta/` | `FtPqrRespuesta::selectCityJsWs()` usa `/api/ws/catalogs/cities`, mediante `Method::getAdditionJsWs()` del núcleo. |
+
+**Impacto:** núcleo y pqr se despliegan juntos. Después, `bin/console app:format:refresh` y volver a publicar el formulario PQR (la columna del reporte queda guardada en `busqueda_componente`). Los PDF ya generados no cambian. Sin migraciones.
+
+---
+
 ### 2026-12 - Compatibilidad con el núcleo y pantallas .html
 
 | Fecha | Cambio | Detalles |

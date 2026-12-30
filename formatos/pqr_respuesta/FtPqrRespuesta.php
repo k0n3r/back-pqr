@@ -172,6 +172,26 @@ class FtPqrRespuesta extends FtPqrRespuestaProperties
     }
 
     /**
+     * JS de la ciudad de origen en el formulario público (lo llama el componente Method): usa el
+     * catálogo de /api/ws, que no exige sesión. En la pantalla interna lo hace funciones.js.
+     */
+    public function selectCityJsWs(CamposFormato $CamposFormato): string
+    {
+        return <<<JAVASCRIPT
+            $('#$CamposFormato->nombre').select2({
+                minimumInputLength: 2,
+                ajax: {
+                    url: '/api/ws/catalogs/cities',
+                    dataType: 'json',
+                    delay: 400,
+                    data: (params) => ({ term: params.term }),
+                    processResults: (response) => ({ results: response.data })
+                }
+            });
+            JAVASCRIPT;
+    }
+
+    /**
      * Genera el HTML para checkear la solicitud de encuesta
      *
      * @param CamposFormato $CamposFormato
