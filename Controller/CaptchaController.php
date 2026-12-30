@@ -10,6 +10,7 @@ use App\EventSubscriber\middlewares\IHasCaptcha;
 use App\EventSubscriber\middlewares\RateLimited;
 use App\Exception\MissingParameterException;
 use App\Exception\ValidationFailedException;
+use App\Security\PublicDocumentSaveGuard;
 use App\Service\JsonResponseService;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
@@ -34,6 +35,7 @@ class CaptchaController extends AbstractController implements IHasCaptcha
      * @param Connection               $Connection
      * @param TranslatorInterface      $translator
      * @param PqrNotyMessageRepository $pqrNotyMessageRepository
+     * @param PublicDocumentSaveGuard  $publicSaveGuard
      *
      * @return Response
      */
@@ -45,6 +47,7 @@ class CaptchaController extends AbstractController implements IHasCaptcha
         Connection $Connection,
         TranslatorInterface $translator,
         PqrNotyMessageRepository $pqrNotyMessageRepository,
+        PublicDocumentSaveGuard $publicSaveGuard,
     ): Response {
         $Connection->beginTransaction();
         try {
@@ -57,6 +60,8 @@ class CaptchaController extends AbstractController implements IHasCaptcha
                 $trans = $translator->trans('indicar_rol_creador');
                 throw new MissingParameterException($trans);
             }
+
+            $publicSaveGuard->assertCanSave($request->request->all());
 
             $VfuncionarioDc = VfuncionarioDc::findByRole((int)$request->request->get('dependencia'));
             if (!$VfuncionarioDc) {

@@ -142,11 +142,17 @@ ver `docs/changelog.md` 2026-11-15). Se retiran cuando todos los clientes tengan
 
 | Método | Ruta | Estado |
 |---|---|---|
-| `POST` | `/api/pqr/webservice/saveDocument` | Sin captcha; acepta `formatId`, `dependencia` y rutas del cuerpo. Es la ruta de los formularios generados sin `APP_RECAPTCHA_PUBLIC_KEY`. Desde 2026-11-25 lleva `#[RequiresCaptchaForPublicToken]` (núcleo): con el token heredado y el captcha configurado, en modo `log` de `APP_PUBLIC_LEGACY_TOKEN_MODE` registra en `core_logger` *"Public legacy token used a no-captcha route while captcha is enabled"*; en `enforce` exige captcha válido (antes un script la usaba para saltarse el captcha). Test: `Tests/Integration/LegacyNoCaptchaRouteTest.php` |
+| `POST` | `/api/pqr/webservice/saveDocument` | Sin captcha; recibe `formatId`, `dependencia` y rutas del cuerpo, que con el token anónimo se limitan (ver abajo). Es la ruta de los formularios generados sin `APP_RECAPTCHA_PUBLIC_KEY`. Desde 2026-11-25 lleva `#[RequiresCaptchaForPublicToken]` (núcleo): con el token heredado y el captcha configurado, en modo `log` de `APP_PUBLIC_LEGACY_TOKEN_MODE` registra en `core_logger` *"Public legacy token used a no-captcha route while captcha is enabled"*; en `enforce` exige captcha válido (antes un script la usaba para saltarse el captcha). Test: `Tests/Integration/LegacyNoCaptchaRouteTest.php` |
 | `POST` | `/api/pqr/captcha/saveDocument` | Sin cambios (captcha vía `IHasCaptcha`; acción esperada `submit`, la de los formularios sin regenerar) |
 | `GET` | `/api/pqr/searchByNumber` | Delega en `PqrPublicLookupService::searchByNumber()` |
 | `GET` | `/api/pqr/historyForTimeline` | Delega en `PqrPublicLookupService::timeline()` (parámetro `infoCryp`) |
 | `GET` | `/api/pqr/components/autocomplete/list` | Delega en `PqrPublicLookupService::autocomplete()` (`name`, `data[term]`, `data[id]`); devuelve `[]` para campos inactivos o inexistentes |
+
+Con el token anónimo, las dos rutas `saveDocument` pasan por `PublicDocumentSaveGuard` del núcleo (desde
+2026-12-29): solo crean, de formatos con `habilita_webservice` en `info_ws`, con un rol activo del radicador
+web y con adjuntos de su temporal; si no, rechazan y queda en `core_logger`
+(`Public legacy token save rejected`). Ver § Qué puede guardar el token anónimo en
+`docs/funcionalidades/zona-publica-api-ws.md` del núcleo.
 
 ---
 

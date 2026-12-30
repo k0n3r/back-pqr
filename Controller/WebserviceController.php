@@ -7,6 +7,7 @@ namespace App\Bundles\pqr\Controller;
 use App\Bundles\pqr\Repository\PqrNotyMessageRepository;
 use App\EventSubscriber\middlewares\RateLimited;
 use App\EventSubscriber\middlewares\RequiresCaptchaForPublicToken;
+use App\Security\PublicDocumentSaveGuard;
 use App\Service\JsonResponseService;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -33,6 +34,7 @@ class WebserviceController extends AbstractController
         Connection $Connection,
         TranslatorInterface $translator,
         PqrNotyMessageRepository $pqrNotyMessageRepository,
+        PublicDocumentSaveGuard $publicSaveGuard,
     ): Response {
         return (new CaptchaController())->saveDocument(
             $Request,
@@ -40,6 +42,7 @@ class WebserviceController extends AbstractController
             $Connection,
             $translator,
             $pqrNotyMessageRepository,
+            $publicSaveGuard,
         );
     }
 }

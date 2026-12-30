@@ -1,5 +1,15 @@
 # Changelog
 
+### 2026-12 - Seguridad (guardado con el token anónimo)
+
+| Fecha | Cambio | Detalles |
+|-------|--------|----------|
+| 2026-12-29 | Los endpoints antiguos de radicación limitan el token anónimo | `Controller/CaptchaController.php::saveDocument()` usa `App\Security\PublicDocumentSaveGuard` del núcleo (sexto argumento, que `WebserviceController` le pasa): solo crea, de formatos con `habilita_webservice` y con un rol activo del radicador web. |
+
+**Impacto:** requiere actualizar el núcleo al mismo tiempo. El formato `pqr` debe tener `habilita_webservice` = 1 en `formato.info_ws` o la radicación con ese token se rechaza.
+
+---
+
 ### 2026-12 - Rendimiento (búsqueda por número de radicado)
 
 | Fecha | Cambio | Detalles |

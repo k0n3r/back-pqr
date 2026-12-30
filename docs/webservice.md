@@ -22,6 +22,9 @@ Endpoints de radicación:
 | `POST` | `/api/pqr/webservice/saveDocument` | Antiguo: solo formularios generados antes de 2026-11-15 |
 | `POST` | `/api/pqr/captcha/saveDocument` | Antiguo, con validación CAPTCHA: solo formularios generados antes de 2026-11-15 |
 
+En los endpoints antiguos, el token anónimo solo crea PQR de un formato con `habilita_webservice` y con un
+rol del radicador web (ver [`02-webservice-publico.md`](02-webservice-publico.md#endpoints-antiguos-formularios-no-regenerados)).
+
 La respuesta contiene el número de radicado: `{"message": "OK", "data": {"number": "PQR-2026-0001234", "messageBody": "..."}}`.
 
 Detalle de todos los endpoints de `/api/ws/pqr` (anexos, consulta, seguimiento, autocompletado) y del paso de
