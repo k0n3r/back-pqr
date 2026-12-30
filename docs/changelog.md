@@ -1,5 +1,16 @@
 # Changelog
 
+### 2026-12 - Compatibilidad con el núcleo y pantallas .html
+
+| Fecha | Cambio | Detalles |
+|-------|--------|----------|
+| 2026-12-30 | Fix: la tarea de oportunidad no cumplía el contrato actual de las tareas programadas | `ChangeStatusOfOportunoField::execute()` ya no retorna valor. Si falla algún registro, guarda los demás y al final lanza una excepción para conservar el aviso por correo |
+| 2026-12-30 | La ayuda de la configuración del formulario pasa de `help.php` a `help.html` | Sin migración: la ruta está en `Formulario.vue` y en el `dist` |
+
+**Impacto:** back, front y núcleo se despliegan juntos. Los usuarios deben limpiar la caché del navegador.
+
+---
+
 ### 2026-12 - Seguridad (dependencias de compilación del front)
 
 | Fecha | Cambio | Detalles |
