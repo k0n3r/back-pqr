@@ -153,8 +153,8 @@ ver `docs/changelog.md` 2026-11-15). Se retiran cuando todos los clientes tengan
 | `GET` | `/api/pqr/components/autocomplete/list` | Delega en `PqrPublicLookupService::autocomplete()` (`name`, `data[term]`, `data[id]`); devuelve `[]` para campos inactivos o inexistentes |
 
 Con el token anónimo, las dos rutas `saveDocument` pasan por `PublicDocumentSaveGuard` del núcleo (desde
-2026-12-29): solo crean, de formatos con `habilita_webservice` en `info_ws`, con un rol activo del radicador
-web y con adjuntos de su temporal; si no, rechazan y queda en `core_logger`
+2026-12-29): solo crean, sin `documentExposeId` ni `anterior`, de formatos no hijos con `habilita_webservice`
+en `info_ws`, con un rol activo del radicador web y con adjuntos de su temporal; si no, rechazan y queda en `core_logger`
 (`Public legacy token save rejected`). Ver § Qué puede guardar el token anónimo en
 `docs/funcionalidades/zona-publica-api-ws.md` del núcleo.
 
