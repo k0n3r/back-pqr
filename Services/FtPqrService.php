@@ -689,7 +689,7 @@ class FtPqrService extends ModelService
 
                 if ($pqrFormFieldEntity) {
                     $name    = $pqrFormFieldEntity->getName();
-                    $value[] = trim($this->getModel()->$name);
+                    $value[] = trim((string)$this->getModel()->$name);
                 }
             }
             $data[$row['name']] = trim(implode(' ', $value));

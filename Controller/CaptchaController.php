@@ -77,7 +77,9 @@ class CaptchaController extends AbstractController implements IHasCaptcha
             }
 
             $SaveDocument = new SaveDocument($Formato, $VfuncionarioDc);
-            $SaveDocument->createOrUpdateDocument($request->request->all());
+            $SaveDocument->createOrUpdateDocument(
+                $publicSaveGuard->confineAttachments($Formato, $request->request->all()),
+            );
             $Documento = $SaveDocument->getDocument();
 
             $message        = "<br/>Su solicitud ha sido generada con el número de radicado <strong>$Documento->numero</strong><br/>el seguimiento lo puede realizar en el apartado de consulta con el radicado asignado<br/><br/>Gracias por visitarnos!";

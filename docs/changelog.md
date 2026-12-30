@@ -1,5 +1,25 @@
 # Changelog
 
+### 2026-12 - Seguridad (dependencias de compilación del front)
+
+| Fecha | Cambio | Detalles |
+|-------|--------|----------|
+| 2026-12-30 | El front deja de usar `html-webpack-plugin` | Traía `css-what`, `domutils` (CVE-2026-141401, CVE-2026-145165, CVE-2026-145158) y `html-minifier-terser`, este último sin versión corregida. Los tres `index.html` los genera ahora `webpack/HtmlPagePlugin.js`, propio del front. También se actualiza `semver`. `npm audit` queda sin vulnerabilidades. |
+
+**Impacto:** solo afecta a quien compila el front, que debe ejecutar `npm install`. El JS y el CSS generados no cambian. Sin pasos manuales.
+
+---
+
+### 2026-12 - Seguridad (rutas de adjuntos)
+
+| Fecha | Cambio | Detalles |
+|-------|--------|----------|
+| 2026-12-30 | La radicación por los endpoints antiguos confina los adjuntos a la temporal propia | `Controller/CaptchaController.php::saveDocument()` pasa el cuerpo por `PublicDocumentSaveGuard::confineAttachments()` del núcleo, para cualquier usuario: un funcionario autenticado podía adjuntar un archivo del servidor. Otra ruta se rechaza con «Archivo no existe o no es legible». |
+
+**Impacto:** usa un método nuevo del núcleo; el núcleo y pqr se despliegan juntos, primero el núcleo. Sin pasos manuales.
+
+---
+
 ### 2026-12 - Seguridad (guardado con el token anónimo)
 
 | Fecha | Cambio | Detalles |

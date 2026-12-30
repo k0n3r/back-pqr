@@ -9,6 +9,10 @@ El webservice público permite a ciudadanos radicar PQRs sin autenticación, des
 > [endpoints antiguos](#endpoints-antiguos-formularios-no-regenerados). Infraestructura de la zona:
 > `docs/funcionalidades/zona-publica-api-ws.md` del núcleo.
 
+Las rutas de los campos de archivo se confinan además para **cualquier usuario**, también el funcionario
+autenticado: solo archivos de su propia temporal (o `id:<n>`). Ver § Rutas de archivo que envía el cliente en
+`docs/funcionalidades/control-acceso-documentos.md` del núcleo.
+
 ---
 
 ## URLs
