@@ -27,5 +27,5 @@ framework:
       # Autocompletar del formulario público (alto tráfico legítimo mientras se escribe).
       pqr_autocomplete_by_ip:
         policy: 'sliding_window'
-        limit: 600
+        limit: 300
         interval: '1 hour'
