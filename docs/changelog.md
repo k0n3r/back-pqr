@@ -1,5 +1,15 @@
 # Changelog
 
+### 2026-12 - Instalación desde cero
+
+| Fecha | Cambio | Detalles |
+|-------|--------|----------|
+| 2026-12-30 | `fk_funcionario` de `pqr_history` y `pqr_notifications` queda como `funcionario.idfuncionario`, con llave foránea | `Version20261230230000` pasa la columna a `BIGINT` y `Version20261230230100` recrea el índice y crea la llave. Van separadas porque SQL Server no permite cambiar el tipo de una columna indexada. |
+
+**Impacto:** se aplica con las migraciones. En una tabla con registros de funcionarios que ya no existen, la migración solo crea el índice y avisa: la llave foránea no se crea y no se borra historial.
+
+---
+
 ### 2026-12 - Correcciones en reportes, PDF y formulario de respuesta
 
 | Fecha | Cambio | Detalles |
